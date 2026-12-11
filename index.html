@@ -96,6 +96,27 @@ button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-vis
 .subseg button[aria-pressed=true]{background:var(--green);color:#fff;font-weight:500;border:0}
 .goal{margin-top:6px;font-size:15px}
 @keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+.pin,.ptp,.pdr,.pa{transform-box:fill-box;transform-origin:50% 100%}
+.ptp{cursor:pointer;pointer-events:all}
+.pin-walk{animation:pinWalk 1.8s ease-out}@keyframes pinWalk{0%{transform:translate(-70px,14px);opacity:0}15%{opacity:1}100%{transform:none}}
+.pin-fly{animation:pinFly 2.2s ease-out}@keyframes pinFly{0%{transform:translate(90px,-60px);opacity:0}20%{opacity:1}100%{transform:none}}
+.pin-drop{animation:pinDrop 1.6s cubic-bezier(.3,1.6,.5,1)}@keyframes pinDrop{0%{transform:translateY(-40px);opacity:0}30%{opacity:1}100%{transform:none}}
+.pin-walk .pa-walk,.pin-walk .pa-strut{animation-duration:.35s}
+.pdr-walk,.pdr-strut,.pdr-crawl{animation:pDrift 7s ease-in-out infinite}@keyframes pDrift{0%,100%{transform:translateX(0)}50%{transform:translateX(-6px)}}
+.pa-walk{animation:paWalk .7s ease-in-out infinite}@keyframes paWalk{0%,50%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-1.3px) rotate(-2.5deg)}75%{transform:translateY(-1.3px) rotate(2.5deg)}}
+.pa-hop{animation:paHop 2.2s ease-in-out infinite}@keyframes paHop{0%,55%,100%{transform:translateY(0) scale(1,1)}62%{transform:translateY(0) scale(1.06,.86)}72%{transform:translateY(-7px) scale(.96,1.06)}82%{transform:translateY(0) scale(1.06,.9)}88%{transform:translateY(0) scale(1,1)}}
+.pa-strut{animation:paStrut 1.6s ease-in-out infinite;transform-origin:30% 100%}@keyframes paStrut{0%,40%,100%{transform:rotate(0)}55%{transform:rotate(-7deg)}70%{transform:rotate(1deg)}}
+.pdr-soar{animation:pSoar 9s ease-in-out infinite}@keyframes pSoar{0%,100%{transform:translate(0,0) rotate(-4deg)}25%{transform:translate(18px,-6px) rotate(2deg)}50%{transform:translate(4px,-12px) rotate(5deg)}75%{transform:translate(-16px,-5px) rotate(-1deg)}}
+.pa-soar{animation:paFlap 3s ease-in-out infinite;transform-origin:50% 50%}@keyframes paFlap{0%,8%,16%,24%,100%{transform:scaleY(1)}4%,12%,20%{transform:scaleY(.72)}}
+.pa-glide{animation:paGlide 3.4s ease-in-out infinite;transform-origin:50% 50%}@keyframes paGlide{0%,100%{transform:translate(0,0) rotate(-3deg)}50%{transform:translate(3px,4px) rotate(3deg)}}
+.pa-hang{animation:paHang 2.8s ease-in-out infinite;transform-origin:50% 0}@keyframes paHang{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+.pdr-flutter{animation:pFlut 6s ease-in-out infinite}@keyframes pFlut{0%,100%{transform:translate(0,0)}20%{transform:translate(8px,-7px)}45%{transform:translate(14px,2px)}70%{transform:translate(4px,-10px)}}
+.pa-flutter{animation:paWing .22s linear infinite alternate;transform-origin:50% 50%}@keyframes paWing{to{transform:scaleX(.55)}}
+.pa-crawl{animation:paCrawl .5s steps(2) infinite}@keyframes paCrawl{50%{transform:translateY(-.5px)}}
+.pa-glow{animation:paGlow 1.7s ease-in-out infinite;transform-origin:50% 50%}@keyframes paGlow{0%,100%{opacity:.35}50%{opacity:1}}
+.ptp.tap{animation:pTap .55s ease-out}@keyframes pTap{0%,100%{transform:none}40%{transform:translateY(-10px) scale(1.08)}70%{transform:translateY(0) scale(.95,1.05)}}
+@media (prefers-reduced-motion:reduce){.pin,.pdr,.pa,.ptp{animation:none!important}}
+
 .flame{display:inline-block;animation:pop .5s ease-out}
 </style>
 <section id="v-home" hidden>
@@ -550,7 +571,7 @@ body.inquiz nav.tabs{display:none}
 {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const APP_VER='2026-12-11.02';
+const APP_VER='2026-12-11.03';
 const dc=x=>x==null?x:JSON.parse(JSON.stringify(x));
 const SUBJ={E:'教育理念與實務',D:'青少年發展與輔導',C:'課程教學與評量',L:'國語文能力測驗'};
 const SHORT={E:'教育理念',D:'青少年發展',C:'課程教學',L:'國語文'};
@@ -1462,7 +1483,12 @@ function sprite(id){
  case'fir':return'<rect x="-1.2" y="-5" width="2.4" height="5" fill="#4a3424"/><path d="M0-30-8-14h16zM0-24-10-8h20zM0-18-12-4h24z" fill="#1f4a38"/><path d="M0-30v26l12 0L0-18l10 10L0-24l8 10z" fill="#2c5e46"/>';
  case'lily':return'<path d="M0 0V-18" stroke="#3f7a52" stroke-width="1.2"/><path d="M0-8q-5-1-6-5M0-12q5-1 6-4" stroke="#3f7a52" stroke-width="1" fill="none"/><path d="M0-18-6-22-5-17z" fill="#fbfaf5"/><path d="M0-18 6-22 5-17z" fill="#f3eee0"/><path d="M0-18-3-23 3-23z" fill="#fbfaf5"/><path d="M-1-18.4 1-18.4" stroke="#b98a6a" stroke-width=".8"/>';
  }return''}
-function palSvg(id,x,y,dark){const T=SPB[id][7],sc=id==='fir'?1.05:id==='firefly'?1.3:1.4,fl=T==='plant'||T==='sky'||T==='hang'||id==='firefly'?1:-1;return`<g transform="translate(${x} ${y}) scale(${sc*fl} ${sc})"${dark&&id!=='firefly'?' style="filter:drop-shadow(0 0 1.4px rgba(247,243,227,.9))"':''}><ellipse cx="0" cy="0" rx="${id==='firefly'||['sky','glide','hang'].includes(SPB[id][7])?0:9}" ry="1" fill="#1d1a17" opacity="${dark?.35:.2}"/>${sprite(id)}</g>`}
+const PA_K={walk:['bear','sambar','marten','muntjac','leopard','sika','serow','pangolin','leopardcat','boar','otter'],hop:['macaque','squirrel','treefrog','salamander','babbler','whiteear','tit','whiteeye','wuse','pitta','magpie'],strut:['pheasant','swinhoe','spoonbill','mandarin','owl','fishowl'],soar:['eagle','hawkeagle','greyhawk'],glide:['flyingsq'],hang:['flyingfox'],flutter:['butterfly'],crawl:['beetle'],glow:['firefly']};
+const palKind=id=>{for(const[k,a]of Object.entries(PA_K))if(a.includes(id))return k;return SPB[id]&&SPB[id][7]==='beast'?'walk':'hop'};
+let palEnterKey='';
+function palSvg(id,x,y,dark){if(['walk','strut','crawl'].includes(palKind(id)))x-=id==='spoonbill'?15:7;const T=SPB[id][7],sc=id==='fir'?1.05:id==='firefly'?1.3:1.4,fl=T==='plant'||T==='sky'||T==='hang'||id==='firefly'?1:-1,k=palKind(id),air=['sky','glide','hang'].includes(T)||id==='firefly',
+  ek=today()+id;let ent='';try{if(palEnterKey!==ek&&sessionStorage.getItem('palIn')!==ek){ent=' pin-'+(k==='soar'||k==='glide'||k==='flutter'||k==='glow'?'fly':k==='hang'?'drop':'walk');palEnterKey=ek;sessionStorage.setItem('palIn',ek)}}catch{if(palEnterKey!==ek){ent=' pin-walk';palEnterKey=ek}}
+  return`<g transform="translate(${x} ${y})"><g class="pin${ent}"><g class="ptp" data-pal="${id}"><g class="pdr pdr-${k}"><g transform="scale(${sc*fl} ${sc})"${dark&&id!=='firefly'?' style="filter:drop-shadow(0 0 1.4px rgba(247,243,227,.9))"':''}><ellipse cx="0" cy="0" rx="${air?0:9}" ry="1" fill="#1d1a17" opacity="${dark?.35:.2}"/><g class="pa pa-${k}">${sprite(id)}</g></g></g></g></g></g>`}
 /* 卡片 */
 const SPPAL=['#e1ece6','#cfe3d6','#1f2b2a'];
 function spArt(id,h=90,sil){const r=SPB[id][2],lgd=r===4,night=SPB[id][6].startsWith('night');const sky=night?'#22314a':r===3?'#e9e1c8':'#dfece2',hill=night?'#2f4a3a':'#a9cf9f',far=night?'#3a4c66':'#c6dccb';return`<svg viewBox="-40 -40 80 50" width="100%" height="${h}" aria-hidden="true"><rect x="-40" y="-40" width="80" height="50" rx="6" fill="${sky}"/>${night?'<circle cx="26" cy="-30" r="4" fill="#f3efd8"/>':''}<path d="M-40 -4 -24 -22 -12 -12 2 -28 16 -14 26 -20 40 -8V10H-40Z" fill="${far}"/>${id==='salmon'||id==='otter'?'<path d="M-40 -2Q0 -8 40 -3V10H-40Z" fill="#7fb6d6"/><path d="M-30 2q6-2 12 0M8 0q6-2 12 0" stroke="#d6ecf6" stroke-width="1" fill="none"/>':`<path d="M-40 4Q0 -4 40 2V10H-40Z" fill="${hill}"/>`}${lgd&&!sil?'<circle cx="0" cy="-10" r="24" fill="#fff6c8" opacity=".5"/>':''}<g transform="translate(0 4) scale(${id==='fir'?1.1:id==='cypress'?1.05:lgd?1.35:1.5})"${sil?' opacity=".28"':''}>${sil?sprite(id).replace(/fill="(?!none)[^"]*"/g,'fill="#000"').replace(/stroke="(?!none)[^"]*"/g,'stroke="#000"'):sprite(id)}</g>${lgd&&!sil?'<g fill="#fff6c8"><path d="M-30-30l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1z"/><path d="M28-6l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></g>':''}</svg>`}
@@ -2325,6 +2351,7 @@ new MutationObserver(()=>{if(view==='home')renderHome()}).observe(document.docum
   try{dexInit()}catch(e){console.warn('dex',e)}
   try{const nb=Object.keys(prof.badges||{}).length;{const MV={s7:'streakT',s30:'streakT',s100:'streakT',q100:'qT',q500:'qT',q1000:'qT',note10:'noteT',note50:'noteT'};if(MV[prof.showBadge])prof.showBadge=MV[prof.showBadge]}if(prof.badges.top3&&!(prof.badgeT&&prof.badgeT.top3>=0)){delete prof.badges.top3;if(prof.showBadge==='top3')prof.showBadge=null;saveProf()}badgeCheck();if(Object.keys(prof.badges||{}).length!==nb)saveProf()}catch(e){console.warn('badge',e)}repCheck();topLoad();
   if(db&&uid&&prof.lastSet&&boardXP===null){boardXP=prof.xp;boardDN=boardEntry().dn;db.doc('board/'+uid).set(boardEntry()).catch(()=>{})}
+  document.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest('.ptp');if(!g)return;g.classList.remove('tap');void g.getBBox();g.classList.add('tap');setTimeout(()=>g.classList.remove('tap'),600)});
   route();bgmArm();
   if(lost)note(`離開這段時間的體力消耗與沒練習扣分：經驗值 −${lost}。`);
   setInterval(()=>{if(quiz)return;const lost=applyDecay();if(view==='home'||(lost&&view==='xp'))render()},300000);
