@@ -571,7 +571,7 @@ body.inquiz nav.tabs{display:none}
 {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const APP_VER='2026-12-12.07';
+const APP_VER='2026-12-12.08';
 const dc=x=>x==null?x:JSON.parse(JSON.stringify(x));
 const SUBJ={E:'教育理念與實務',D:'青少年發展與輔導',C:'課程教學與評量',L:'國語文能力測驗'};
 const SHORT={E:'教育理念',D:'青少年發展',C:'課程教學',L:'國語文'};
@@ -1608,7 +1608,7 @@ const DELQ={};
 function removeQ(id){const q=BYID[id];if(!q)return;DELQ[id]=q;delete BYID[id];let i=BANK.indexOf(q);if(i>=0)BANK.splice(i,1);i=CUSTOM.indexOf(q);if(i>=0)CUSTOM.splice(i,1);SCHQ=null}
 function restoreQ(id){const q=DELQ[id];if(!q)return;delete DELQ[id];BYID[id]=q;(String(id).startsWith('u')?CUSTOM:BANK).push(q);SCHQ=null}
 async function setFix(id,f){if(db){if(f)await db.doc('fixes/'+id).set(f);else await db.doc('fixes/'+id).delete()}else{const l=JSON.parse(localStorage.getItem('tq-fixes')||'{}');if(f)l[id]=f;else delete l[id];localStorage.setItem('tq-fixes',JSON.stringify(l))}}
-function applyFix(id,f){if(f&&f.del){FIXES[id]=f;removeQ(id);return}const q=BYID[id];if(!q||!f)return;if(!ORIG[id])ORIG[id]={q:q.q,o:q.o?q.o.slice():undefined,a:q.a};if(typeof f.q==='string'&&f.q.trim())q.q=f.q;if(Array.isArray(f.o)&&q.o&&f.o.length>=2)q.o=f.o.map(String);if(typeof f.a==='string'&&/^([A-E](,[A-E])*|#)$/.test(f.a))q.a=f.a;FIXES[id]=f;delete explMem[id]}
+function applyFix(id,f){if(f&&f.del){FIXES[id]=f;removeQ(id);return}const q=BYID[id];if(!q||!f)return;if(!ORIG[id])ORIG[id]={q:q.q,o:q.o?q.o.slice():undefined,a:q.a,x:q.x};if(typeof f.q==='string'&&f.q.trim())q.q=f.q;if(Array.isArray(f.o)&&q.o&&f.o.length>=2)q.o=f.o.map(String);if(typeof f.a==='string'&&/^([A-E](,[A-E])*|#)$/.test(f.a))q.a=f.a;if(q.a!==ORIG[id].a)delete q.x;else if(ORIG[id].x)q.x=ORIG[id].x;FIXES[id]=f;delete explMem[id]}
 async function loadFixes(){
   if(db){try{const fs=await db.collection('fixes').get();fs.docs.forEach(d=>applyFix(d.id,dc(d.data())))}catch{}}
   else{try{const l=JSON.parse(localStorage.getItem('tq-fixes')||'{}');for(const k in l)applyFix(k,l[k])}catch{}}
@@ -1700,7 +1700,7 @@ function renderReports(){
   $$('[data-rd]').forEach(b=>b.onclick=async()=>{const r=list[+b.dataset.rd];b.disabled=true;try{await db.doc('reports/'+r.rid).update({open:false});r.open=false}catch(e){b.disabled=false}renderReports()});
   $$('[data-rr]').forEach(b=>b.onclick=async()=>{const r=list[+b.dataset.rr],q=BYID[r.qid],o=ORIG[r.qid];if(!q||!o)return;b.disabled=true;
     try{if(db)await db.doc('fixes/'+r.qid).delete();else{const l=JSON.parse(localStorage.getItem('tq-fixes')||'{}');delete l[r.qid];localStorage.setItem('tq-fixes',JSON.stringify(l))}
-      q.q=o.q;if(o.o)q.o=o.o.slice();q.a=o.a;delete FIXES[r.qid];delete ORIG[r.qid];delete explMem[r.qid]}catch(e){b.disabled=false}renderReports()});
+      q.q=o.q;if(o.o)q.o=o.o.slice();q.a=o.a;if(o.x)q.x=o.x;delete FIXES[r.qid];delete ORIG[r.qid];delete explMem[r.qid]}catch(e){b.disabled=false}renderReports()});
 }
 
 
