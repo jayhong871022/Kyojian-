@@ -281,7 +281,7 @@ select{font:16px "Noto Sans TC",sans-serif;min-height:48px;padding:8px 12px;bord
     <h3 class="disp" style="font-size:22px">目前題庫</h3>
     <table class="tbl" id="bk-table"></table>
     <div class="small mute" style="margin-top:4px">App 版本 <span id="app-ver"></span>・<span id="app-diag"></span></div>
-    <div class="small mute" style="margin-top:8px">預設題庫整理自 94、98–115 年度考古題與官方選擇題參考答案（107 年度未公布試題，收錄官方範例題）；95–97 年度原檔文字破損，尚未收錄，少數題目原檔為圖片或文字破損已略過。</div>
+    <div class="small mute" style="margin-top:8px">預設題庫整理自 94–95、98–115 年度考古題與官方選擇題參考答案（107 年度未公布試題，收錄官方範例題）；96–97 年度原檔文字破損，尚未收錄，少數題目原檔為圖片或文字破損已略過。</div>
   </div>
   <div class="card" style="margin-top:14px">
     <h3 class="disp" style="font-size:22px">新增考古題</h3>
@@ -571,7 +571,7 @@ body.inquiz nav.tabs{display:none}
 {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const APP_VER='2026-12-12.04';
+const APP_VER='2026-12-12.05';
 const dc=x=>x==null?x:JSON.parse(JSON.stringify(x));
 const SUBJ={E:'教育理念與實務',D:'青少年發展與輔導',C:'課程教學與評量',L:'國語文能力測驗'};
 const SHORT={E:'教育理念',D:'青少年發展',C:'課程教學',L:'國語文'};
