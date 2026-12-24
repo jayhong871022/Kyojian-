@@ -486,13 +486,24 @@ select{font:16px "Noto Sans TC",sans-serif;min-height:48px;padding:8px 12px;bord
   <div class="chips" data-dxf="sc" style="margin-top:8px"><button class="chip" data-f="all">全部</button><button class="chip" data-f="own">已收集</button><button class="chip" data-f="not">未收集</button></div>
   <div class="dxg dxh" id="dx-sc"></div>
   <div class="dxhint">← 左右滑動看更多 →</div>
-  <div class="dxhd"><h2 class="sub">山中動植物圖鑑</h2><button class="chip" id="dx-palgo" style="font-size:13px;min-height:34px" hidden></button></div>
+  <div class="dxhd"><h2 class="sub">山中動植物圖鑑</h2><span style="display:flex;gap:6px"><button class="chip" id="dx-gdgo" style="font-size:13px;min-height:34px">我的花園 ›</button><button class="chip" id="dx-palgo" style="font-size:13px;min-height:34px" hidden></button></span></div>
   <div class="mute small">依刷題習慣解鎖，點已收集的動物卡可以選「今天陪我爬山」；植物只收藏欣賞</div>
   <div class="chips" data-dxf="sp" style="margin-top:8px"><button class="chip" data-f="all">全部</button><button class="chip" data-f="own">已收集</button><button class="chip" data-f="not">未收集</button></div>
   <div class="dxg dxh" id="dx-sp"></div>
   <div class="dxhint">← 左右滑動看更多 →</div>
 </section>
 
+<section id="v-garden" hidden>
+  <button class="chip" id="gd-back" style="margin-top:14px;min-height:40px;padding:4px 14px 4px 10px">‹ 返回</button>
+  <div class="dxhd"><h1 class="pg" style="padding-top:10px">我的花園</h1><span class="small mute" id="gd-sum"></span></div>
+  <div class="mute small">把圖鑑裡解鎖的植物種下來，也會長在首頁的山路旁</div>
+  <div style="margin-top:12px;border-radius:18px;overflow:hidden;border:1.5px solid var(--line)"><svg id="gd-svg" width="100%" style="display:block" aria-label="花園"></svg></div>
+  <div class="small" id="gd-tip" style="margin-top:8px;color:var(--green);font-weight:700;min-height:1.2em"></div>
+  <div id="gd-info" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px"></div>
+  <div class="dxhd" style="margin-top:16px"><h2 class="sub">可以種的植物</h2><span class="small mute" id="gd-cnt"></span></div>
+  <div class="dxg dxh" id="gd-list"></div>
+  <div class="dxhint">← 左右滑動看更多 →</div>
+</section>
 <section id="v-leave" hidden>
   <div class="row" style="padding-top:14px"><a href="#home" class="chip" style="text-decoration:none;color:inherit;display:inline-flex;align-items:center">‹ 返回</a></div>
   <h1 class="pg">連勝保護・請假</h1>
@@ -571,7 +582,7 @@ body.inquiz nav.tabs{display:none}
 {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const APP_VER='2026-12-24.02';
+const APP_VER='2026-12-24.03';
 const dc=x=>x==null?x:JSON.parse(JSON.stringify(x));
 const SUBJ={E:'教育理念與實務',D:'青少年發展與輔導',C:'課程教學與評量',L:'國語文能力測驗'};
 const SHORT={E:'教育理念',D:'青少年發展',C:'課程教學',L:'國語文'};
@@ -812,7 +823,7 @@ const palette=()=>SLOTS[TEST.slot!=null?TEST.slot:Math.floor(tpHour()/3)%8];
 const bez=(t,a,b,c,d)=>{const u=1-t;return u*u*u*a+3*u*u*t*b+3*u*t*t*c+t*t*t*d};
 function pine(x,y,h,w,d,l){return`<path d="M${x} ${y-h}L${x-w/2} ${y}L${x} ${y}Z" fill="${d}"/><path d="M${x} ${y-h}L${x+w/2} ${y}L${x} ${y}Z" fill="${l}"/>`}
 function hikerAt(x,y,flag,dark,hat){const B='M6 6h4.5l1 7-1.8.8 1 6.6H9l-1-5.6-1.6 5.6H4.6l1.6-7.4z';const halo=dark?`<g stroke="#f7f3e3" stroke-width="1.8" stroke-linejoin="round" opacity=".45" fill="#f7f3e3"><circle cx="8" cy="3" r="2.4"/><rect x="2.4" y="5.8" width="4.4" height="6.8" rx="1.5"/><path d="${B}"/></g>`:'';return`<g transform="translate(${x-10.5} ${y-31.5}) scale(1.5)"><ellipse cx="8.5" cy="20.8" rx="5.5" ry="1.1" fill="#1d1a17" opacity="${dark?.35:.22}"/>${halo}<path d="M12.6 8l2 13" stroke="#4a4234" stroke-width="1.1"/><rect x="2.4" y="5.8" width="4.4" height="6.8" rx="1.5" fill="#3f7fae"/><path d="${B}" fill="#b9633d"/><path d="M7.4 13.6 6.2 20.4H4.6l1.6-6.8zM9.2 13.4 10.2 20.4H9l-1-5.6z" fill="#3a2f2a"/><circle cx="8" cy="3" r="2.4" fill="#ead2b8"/>${hat==='xmas'?'<path d="M5.3 2.4Q7.4-2.6 12.6 0.6L10.7 2.4z" fill="#c8302c"/><rect x="5" y="1.9" width="6" height="1.5" rx=".7" fill="#f7f3e3"/><circle cx="12.7" cy=".7" r="1" fill="#f7f3e3"/><path d="M6 5.6h4.6v1.3H6z" fill="#c8302c"/><path d="M9.6 6.6l1 3.2-1.3.3z" fill="#c8302c"/>':hat==='sun'?'<path d="M2.6 2.6h10.8q-1 1-3 .9H5.6q-2 .1-3-.9z" fill="#e8c878"/><path d="M5.6 2.6a2.4 2.2 0 0 1 4.8 0z" fill="#f0d68a"/><path d="M5.6 2.2h4.8" stroke="#e8453c" stroke-width=".7"/><rect x="6.6" y="2.8" width="3.6" height="1" rx=".4" fill="#2a2433"/>':hat==='fire'?'<path d="M5.4 2.4 8.6-3.4 10.8 2.4z" fill="#b98cff"/><path d="M6.4.4l3.4-.9M7.4-1.6l2-.6" stroke="#ffd25a" stroke-width=".7"/><circle cx="8.6" cy="-3.6" r="1" fill="#ffd25a"/><path d="M6 5.6h4.6v1.3H6z" fill="#ff6b8a"/>':hat==='polar'?'<path d="M5.4 3a2.6 2.8 0 0 1 5.2 0z" fill="#3f9e8a"/><path d="M5.3 2.8h5.4v.9H5.3z" fill="#f4f7fa"/><circle cx="8" cy="-.2" r="1.1" fill="#f4f7fa"/><path d="M6 5.6h4.6v1.3H6z" fill="#3f9e8a"/>':'<path d="M5.5 2.8a2.5 2.5 0 0 1 5 0z" fill="#4a4234"/>'}${flag?'<path d="M15 -9v12" stroke="#4a4234" stroke-width="1"/><path d="M15 -9l7 2.5-7 2.5z" fill="#c9663a"/>':''}</g>`}
-function scene(el,{p=PAL[0],t=.1,flag=false,seed=1,tall=false,pal=null,sign=null,bubble=null,skin=null,top=false}={}){
+function scene(el,{p=PAL[0],t=.1,flag=false,seed=1,tall=false,pal=null,sign=null,bubble=null,skin=null,top=false,gdn=null}={}){
   let[,sT,sB,mt,snow,pd,pl,hill,patch,cream,front,txt]=p;
   const st=skin==='stars';
   if(st){const SK=[['#05081a','#1a2150'],['#070b22','#2c2d62'],['#0c1030','#4a3f78'],['#0a1430','#24407a'],['#081430','#1e4676'],['#0c1534','#36457e'],['#140f34','#5b3a72'],['#050a1e','#1c2656']],si=SLOTS.indexOf(p),k=SK[si<0?7:si];
@@ -897,6 +908,9 @@ function scene(el,{p=PAL[0],t=.1,flag=false,seed=1,tall=false,pal=null,sign=null
   let palG='';if(pal){const plant=SPB[pal][7]==='plant',tb=tc>.2?tc-.075:tc+.085,px=bez(tb,0,110,230,400),py=bez(tb,244,232,200,170)+(plant?6:5);const ty=SPB[pal][7];palG=pal==='firefly'?palSvg(pal,hx-16,hy-6,dk):ty==='sky'?palSvg(pal,hx+18,hy-78,dk):ty==='glide'?palSvg(pal,px-6,py-34,dk):ty==='hang'?palSvg(pal,px-4,py-26,dk):palSvg(pal,px,py,dk)}
   if(po)g+=`<circle cx="${hx+9}" cy="${hy-13}" r="11" fill="#ffd98a" opacity=".18"/>`;
   if(fwN)g+=`<g transform="translate(${hx+10} ${hy-15})"><path d="M0 0l5-9" stroke="#8a8a8a" stroke-width=".9"/><circle cx="5" cy="-9" r="6" fill="#ffd25a" opacity=".22"><animate attributeName="r" values="5;7;5" dur=".6s" repeatCount="indefinite"/></circle><g stroke="#fff6c0" stroke-width=".8" stroke-linecap="round">${[0,45,90,135,180,225,270,315].map(a=>`<path d="M${5+Math.cos(a*Math.PI/180)*1.6} ${-9+Math.sin(a*Math.PI/180)*1.6}L${5+Math.cos(a*Math.PI/180)*4.4} ${-9+Math.sin(a*Math.PI/180)*4.4}"/>`).join('')}<animateTransform attributeName="transform" type="rotate" values="0 5 -9;45 5 -9" dur=".4s" repeatCount="indefinite"/></g></g>`;
+  if(gdn){const HP=[[118,283],[151,272],[186,288],[218,276],[352,250]],ol=dk?' stroke="#f7f3e3" stroke-opacity=".55"':' stroke="#5a3e22"';
+    gdn.slice(0,5).forEach((id,i)=>{const[x,y]=HP[i];g+=`<g transform="translate(${x} ${y}) scale(${gdSc(id,30,1.3)})">${sprite(id)}</g>`});
+    g+=`<g class="gdsign" role="button" tabindex="0" aria-label="我的花園" style="cursor:pointer" transform="translate(74 296)"><rect x="-34" y="-40" width="64" height="42" fill="transparent"/><rect x="-2" y="-26" width="4" height="28" rx="1" fill="#6a4a2a"${ol} stroke-width=".8"/><path d="M-30-36h50l8 7-8 7h-50z" fill="#d2ad72"${ol} stroke-width=".8"/><text x="-6" y="-25.6" font-size="8.6" text-anchor="middle" fill="#3a2a1a" font-weight="700" style="font-family:Huninn,'Noto Sans TC',sans-serif">我的花園</text></g>`}
   if(top){const st=.875,sx=bez(st,0,110,230,400),sy=bez(st,244,232,200,170)+5,ol=dk?'#f7f3e3':'#3a352e',oo=dk?.5:.6;
     g+=`<g class="summit" transform="translate(${sx} ${sy}) scale(1.25)"><ellipse cx="0" cy="0" rx="10" ry="1.6" fill="#1d1a17" opacity=".2"/>`+
     [[0,-2.6,8,3],[.6,-7.4,6.2,2.6],[-.4,-11.6,4.6,2.2],[.3,-15,3,1.7]].map(([x,y,rx,ry],i)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${['#8f8a7e','#a7a194','#968f82','#b3ad9f'][i]}" stroke="${ol}" stroke-opacity="${oo}" stroke-width=".6"/>`).join('')+
@@ -1381,6 +1395,66 @@ function dexInit(){
 }
 function sikaCheck(silent){const t=today(),end=prof.days[t]&&prof.days[t].sets?t:addDays(t,-1);if(end.slice(5,7)==='12'&&addDays(end,-6).slice(5,7)==='12'&&streak()>=7)unlockSp('sika',silent)}
 
+
+/* 植物花園 */
+const GD_H={rhodo:14.8,maple:21.6,fir:30,lily:23,sakura:23.8,edelweiss:21.2,sassafras:25,quillwort:19,silvergrass:27.1,plum:28.8,rapeseed:22.4,kapok:29,tungflower:28,goldshower:19.4,flametree:26.9,cypress:38.6,juniper:26.5,orchid:18};
+const gdSc=(id,h,mx)=>Math.min(mx,h/(GD_H[id]||24));
+const GD_BLOOM={rhodo:[4,6,'開花'],maple:[10,12,'紅葉'],lily:[4,8,'開花'],sakura:[1,3,'開花'],edelweiss:[6,9,'開花'],sassafras:[2,3,'開花'],silvergrass:[10,1,'芒花'],plum:[12,2,'開花'],rapeseed:[1,3,'開花'],kapok:[3,4,'開花'],tungflower:[4,5,'開花'],goldshower:[5,7,'開花'],flametree:[5,7,'開花'],orchid:[3,5,'開花']};
+const gdIn=(id,m)=>{const b=GD_BLOOM[id];if(!b)return false;return b[0]<=b[1]?m>=b[0]&&m<=b[1]:m>=b[0]||m<=b[1]};
+const gdSeason=id=>{const b=GD_BLOOM[id];return b?`${b[0]}–${b[1]} 月${b[2]}`:'四季常綠'};
+const GD_STEP=[[0,9],[1000,12],[2000,15],[3000,18]];
+const gdTot=()=>(prof.total&&prof.total.n)||0;
+const gdSlots=()=>{let n=9;for(const[a,b]of GD_STEP)if(gdTot()>=a)n=b;return n};
+const gdNext=()=>GD_STEP.find(([a])=>gdTot()<a);
+const gdPlants=()=>SP.filter(x=>x[7]==='plant');
+let gdMove=-1;
+function gdArr(){const n=gdSlots();let a=Array.isArray(prof.garden)?prof.garden.slice(0,18):[];a=a.map(x=>x&&SPB[x]&&DX().u[x]?x:null);while(a.length<n)a.push(null);return a}
+function gdSave(a){while(a.length&&!a[a.length-1])a.pop();prof.garden=a;saveProf()}
+function gdPlant(id){const a=gdArr(),n=gdSlots();if(a.includes(id))return;const i=a.slice(0,n).indexOf(null);if(i<0){toastMsg('花圃滿了，先收回一株，或累積答題擴建花圃');return}a[i]=id;gdSave(a);renderGarden()}
+function renderGarden(){const a=gdArr(),n=gdSlots(),nx=gdNext(),m=+today().slice(5,7),D=DX(),p=palette(),sT=p[1],sB=p[2],mt=p[3],snow=p[4],hill=p[7],patch=p[8],dk=parseInt(p[11].slice(1,3),16)>128;
+  const show=Math.min(18,n+(nx?3:0)),rows=Math.ceil(show/3),H=118+rows*52;
+  let g=`<defs><linearGradient id="gdsk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sT}"/><stop offset="1" stop-color="${sB}"/></linearGradient></defs><rect width="400" height="${H}" fill="url(#gdsk)"/>`+
+   `<path d="M0 82L60 44L110 70L170 26L240 72L300 40L400 78V${H}H0Z" fill="${mt}"/><path d="M152 37l18-11 16 13-13 1z" fill="${snow}"/>`+
+   `<path d="M0 94Q200 70 400 92V${H}H0Z" fill="${hill}"/><path d="M0 124Q200 106 400 124V${H}H0Z" fill="${patch}" opacity=".55"/>`;
+  for(let i=0;i<14;i++)g+=`<rect x="${8+i*29}" y="78" width="5" height="22" rx="1.5" fill="#8a6a44"/>`;g+=`<path d="M6 84H396M6 93H396" stroke="#8a6a44" stroke-width="2.4"/>`;
+  for(let i=0;i<show;i++){const x=80+(i%3)*120,y=152+Math.floor(i/3)*52,id=a[i],lk=i>=n,mv=i===gdMove;
+    g+=`<g data-plot="${i}" role="button" tabindex="0" style="cursor:pointer" aria-label="${lk?'尚未開放的花圃':id?SPB[id][1]:'空的花圃'}"><rect x="${x-52}" y="${y-48}" width="104" height="56" fill="transparent"/>`+
+     `<ellipse cx="${x}" cy="${y}" rx="44" ry="9" fill="#7a5a3a" opacity="${lk?.35:1}"/><ellipse cx="${x}" cy="${y-1.5}" rx="40" ry="7" fill="#946c45" opacity="${lk?.35:1}"/>`;
+    if(mv)g+=`<ellipse cx="${x}" cy="${y-1.5}" rx="46" ry="11" fill="none" stroke="#ffd25a" stroke-width="2.2"><animate attributeName="opacity" values="1;.3;1" dur="1s" repeatCount="indefinite"/></ellipse>`;
+    if(lk)g+=`<g opacity=".6"><rect x="${x-6}" y="${y-22}" width="12" height="10" rx="2" fill="#fff"/><path d="M${x-3.6} ${y-22}v-3a3.6 3.6 0 0 1 7.2 0v3" stroke="#fff" stroke-width="1.8" fill="none"/></g>`;
+    else if(id){g+=`<g transform="translate(${x} ${y-2}) scale(${gdSc(id,40,1.5)})">${sprite(id)}</g>`;
+      if(gdIn(id,m))g+=[[-22,-30,0],[20,-36,.8]].map(([dx,dy,d])=>`<path d="M${x+dx} ${y+dy-3}l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z" fill="#ffe08a" opacity="0"><animate attributeName="opacity" values="0;1;0" dur="2.4s" begin="${d}s" repeatCount="indefinite"/></path>`).join('')}
+    else g+=`<g opacity="${gdMove>=0?.95:.7}"><circle cx="${x}" cy="${y-16}" r="10" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="3 3"/><path d="M${x-4} ${y-16}h8M${x} ${y-20}v8" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></g>`;
+    g+='</g>'}
+  const sv=$('#gd-svg');sv.setAttribute('viewBox',`0 0 400 ${H}`);sv.innerHTML=g;
+  const used=a.slice(0,n).filter(Boolean).length;$('#gd-sum').textContent=`已種 ${used}・空地 ${n-used}`;
+  $('#gd-tip').textContent=gdMove>=0?`移動「${SPB[a[gdMove]][1]}」：點一格空地，或點另一株植物交換位置（再點一次自己取消）`:'';
+  const inS=gdPlants().filter(x=>D.u[x[0]]&&gdIn(x[0],m)).map(x=>x[1]);
+  $('#gd-info').innerHTML=`<div class="small" style="background:var(--greenbg);color:var(--green);border-radius:12px;padding:8px 10px;line-height:1.5"><b>🌸 ${m} 月花季</b><br>${inS.length?esc(inS.join('、')):'你的植物這個月都在休息'}</div>`+
+    `<div class="small" style="background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;line-height:1.5"><b>➕ 擴建花圃</b><br>${nx?`累計答 ${nx[0].toLocaleString()} 題再開 3 格<br><span class="mute">目前 ${gdTot().toLocaleString()} 題</span>`:'花圃已全部開放（18 格）'}</div>`;
+  const L=gdPlants();$('#gd-cnt').textContent=`圖鑑植物 ${L.filter(x=>D.u[x[0]]).length} / ${L.length}`;
+  const ord=L.map(x=>[x,D.u[x[0]]?(a.includes(x[0])?1:0):2]).sort((u,v)=>u[1]-v[1]);
+  $('#gd-list').innerHTML=ord.map(([x,st])=>{const id=x[0];
+    if(st===2)return`<div class="dxc dxq"><div class="dxart dxunk"><svg viewBox="0 0 40 30" width="44" height="34" aria-hidden="true"><path d="M2 28 13 10l7 9 6-7 12 16z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="3 3"/></svg></div><b>？？？</b><span>${x[2]===4?'山中傳說':'在圖鑑解鎖後就能種'}</span></div>`;
+    return`<div class="dxc">${spArt(id,64)}<b>${esc(x[1])}</b><span>${gdSeason(id)}${gdIn(id,m)?' ✨':''}</span><button class="chip" data-gd="${id}" style="margin-top:auto;justify-content:center;min-height:32px;${st?'':'background:var(--green);color:#fff;border-color:var(--green)'}">${st?'已種植':'種下'}</button></div>`}).join('');
+  $$('#gd-list [data-gd]').forEach(b=>b.onclick=()=>{const id=b.dataset.gd;if(gdArr().includes(id)){const i=gdArr().indexOf(id);gdOpen(i)}else gdPlant(id)});
+  $$('#gd-svg [data-plot]').forEach(el=>el.onclick=el.onkeydown=e=>{if(e.type==='keydown'&&e.key!=='Enter')return;gdTap(+el.dataset.plot)});
+}
+function gdTap(i){const a=gdArr(),n=gdSlots();
+  if(i>=n){const nx=gdNext();toastMsg(nx?`累計答 ${nx[0].toLocaleString()} 題就會開放這一排花圃`:'這格花圃還沒開放');return}
+  if(gdMove>=0){if(i!==gdMove){const t=a[i];a[i]=a[gdMove];a[gdMove]=t;gdSave(a)}gdMove=-1;renderGarden();return}
+  if(a[i])gdOpen(i);else gdPick(i)}
+function gdOpen(i){const a=gdArr(),id=a[i],s=SPB[id],sh=$('#sheet');sh.className='sheet on';
+  $('#sheet-in').innerHTML=`<div style="display:flex;gap:12px;align-items:center">${spArt(id,72)}<div><h3 class="disp" style="margin:0">${esc(s[1])}</h3><div class="small mute">${gdSeason(id)}</div></div></div><p class="small" style="line-height:1.6">${esc(s[5])}</p>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"><button class="btn ghost" id="gd-mv">移動位置</button><button class="btn ghost" id="gd-rm">收回</button></div><button class="btn ghost" style="width:100%;margin-top:8px" id="gd-sp">看圖鑑介紹</button><button class="btn" style="width:100%;margin-top:8px" id="gd-ok">好</button>`;
+  $('#gd-ok').onclick=()=>sh.className='sheet';
+  $('#gd-mv').onclick=()=>{sh.className='sheet';gdMove=i;renderGarden()};
+  $('#gd-rm').onclick=()=>{sh.className='sheet';a[i]=null;gdSave(a);renderGarden()};
+  $('#gd-sp').onclick=()=>{sh.className='sheet';openSp(id)}}
+function gdPick(i){const a=gdArr(),D=DX(),L=gdPlants().filter(x=>D.u[x[0]]&&!a.includes(x[0])),sh=$('#sheet');sh.className='sheet on';
+  $('#sheet-in').innerHTML=`<h3 class="disp">要種什麼？</h3>`+(L.length?`<div class="dxg">${L.map(x=>`<button class="dxc" data-pk="${x[0]}" style="min-height:0;align-items:center;text-align:center">${spArt(x[0],56)}<b>${esc(x[1])}</b></button>`).join('')}</div>`:`<p class="small mute">還沒有可以種的植物。到圖鑑解鎖更多植物吧！</p>`)+`<button class="btn ghost" style="width:100%;margin-top:12px" id="gd-ok">取消</button>`;
+  $('#gd-ok').onclick=()=>sh.className='sheet';
+  $$('#sheet-in [data-pk]').forEach(b=>b.onclick=()=>{sh.className='sheet';const a2=gdArr();a2[i]=b.dataset.pk;gdSave(a2);renderGarden()})}
 /* 每月限定圖鑑 */
 const CNY={2027:'2027-02-05',2028:'2028-01-25',2029:'2029-02-12',2030:'2030-02-02',2031:'2031-01-22'};
 function monthCheck(silent){const t=today(),y=t.slice(0,4),m=+t.slice(5,7),ym=t.slice(0,7),D=DX(),PD=prof.days||{},
@@ -1775,10 +1849,10 @@ $('#cal-prev').onclick=()=>shiftMonth(-1);$('#cal-next').onclick=()=>shiftMonth(
 $('#cal-now').onclick=()=>{calMonth=today().slice(0,7);calSel=today();renderCal()};
 
 /* ---------- views ---------- */
-let prevView='home';function show(v){if(v!==view&&view&&view!=='dex')prevView=view;view=v;$$('section[id^=v-]').forEach(s=>s.hidden=s.id!=='v-'+v);$$('nav.tabs a').forEach(a=>a.setAttribute('aria-current',a.dataset.v===v?'page':'false'))}
+let prevView='home',gdFrom='home';function show(v){if(v==='garden'&&view!=='garden')gdFrom=view||'home';if(v!==view&&view&&view!=='dex'&&view!=='garden')prevView=view;view=v;$$('section[id^=v-]').forEach(s=>s.hidden=s.id!=='v-'+v);$$('nav.tabs a').forEach(a=>a.setAttribute('aria-current',a.dataset.v===v?'page':'false'))}
 function go(v){if(location.hash!=='#'+v)location.hash=v;else{show(v);render()}}
 function render(){
-  if(view==='cal')renderCal();else if(view==='leave')renderLeave();else if(view==='rank')renderRank();else if(view==='xp')renderXP();else if(view==='home')renderHome();else if(view==='book')renderBook();else if(view==='stats')renderStats();else if(view==='bank')renderBank();else if(view==='dex')renderDex();
+  if(view==='cal')renderCal();else if(view==='leave')renderLeave();else if(view==='rank')renderRank();else if(view==='xp')renderXP();else if(view==='home')renderHome();else if(view==='book')renderBook();else if(view==='stats')renderStats();else if(view==='bank')renderBank();else if(view==='dex')renderDex();else if(view==='garden')renderGarden();
 }
 function renderHome(){
   const st=streak(),L=level(prof.xp),t=today(),d=prof.days[t];
@@ -1789,9 +1863,9 @@ function renderHome(){
   $('#b-today').textContent=d&&d.sets?`今天已完成 ${d.sets} 組・keep walking…`:st?`算到昨天・今天完成一組就變 ${st+1} 天`:WHISPER[dayIdx()%WHISPER.length];
   const pid=palId(),pon=pid&&palActive(pid);
   {const D=DX(),n=SCH.filter(x=>D.u['s:'+x[0]]).length+SP.filter(x=>D.u[x[0]]).length;
-   scene($('#h-svg'),{p:palette(),t:.08+.74*doneN/7,top:doneN>=7,flag:!!(d&&d.sets),seed:1,skin:skinOn(),pal:pon?pid:null,sign:`${n} / ${SCH.length+SP.length}`,bubble:pid?(pon?`${SPB[pid][1]}陪你爬山中`:`${SPB[pid][1]}${SPB[pid][7]==='bird'?'回巢休息了':'躲起來了'}・${palNext(pid)} 再出來`):null})}
+   scene($('#h-svg'),{p:palette(),t:.08+.74*doneN/7,top:doneN>=7,gdn:(prof.garden||[]).filter(id=>id&&SPB[id]),flag:!!(d&&d.sets),seed:1,skin:skinOn(),pal:pon?pid:null,sign:`${n} / ${SCH.length+SP.length}`,bubble:pid?(pon?`${SPB[pid][1]}陪你爬山中`:`${SPB[pid][1]}${SPB[pid][7]==='bird'?'回巢休息了':'躲起來了'}・${palNext(pid)} 再出來`):null})}
   {const D=DX(),n=SCH.filter(x=>D.u['s:'+x[0]]).length+SP.filter(x=>D.u[x[0]]).length,toDex=e=>{if(e.type==='keydown'&&e.key!=='Enter')return;e.stopPropagation();go('dex')};
-   $$('#h-svg .dexsign,#h-svg .dexbub').forEach(x=>{x.onclick=x.onkeydown=toDex});}
+   $$('#h-svg .dexsign,#h-svg .dexbub').forEach(x=>{x.onclick=x.onkeydown=toDex});$$('#h-svg .gdsign').forEach(x=>{x.onclick=x.onkeydown=e=>{if(e.type==='keydown'&&e.key!=='Enter')return;e.stopPropagation();go('garden')}});}
   flushDexQ();
   $('#week').innerHTML=wk.map((dd,i)=>{const done=prof.days[dd]&&prof.days[dd].sets,lv=!done&&leaveOn(dd);return`<div class="day${dd===t?' today':''}">${dd===t?'今天':names[dow(dd)]}<div style="font-size:11px;opacity:.8">${+dd.slice(5,7)}/${+dd.slice(8)}</div><b>${lv?iceIcon(leaveState(lv)):peakIcon(done,dd===t)}${prof.days[dd]&&prof.days[dd].chm?`<i class="chm">${chMedal(true,16)}</i>`:''}</b></div>`}).join('');
   renderLeaveCard();renderChCard();renderPsub();
@@ -2069,6 +2143,8 @@ function renderBank(){
 }
 $('#h-remind').onclick=openRemind;
 $('#ai-tg').onclick=()=>{prof.aiOn=!prof.aiOn;saveProf();renderHome()};
+$('#gd-back').onclick=()=>{gdMove=-1;go(['home','book','stats','bank','xp','rank','leave','cal','dex'].includes(gdFrom)?gdFrom:'home')};
+$('#dx-gdgo').onclick=()=>go('garden');
 $('#dx-back').onclick=()=>go(['home','book','stats','bank','xp','rank','leave','cal'].includes(prevView)?prevView:'home');
 $('#dx-tt').onclick=()=>{prof.palTime=!palTimeOn();saveProf();renderDex()};
 $('#set-esz').onchange=e=>{prof.esz=+e.target.value;saveProf()};
@@ -2334,7 +2410,7 @@ $('#q-quit').onclick=()=>{
   $('#qq-no').onclick=()=>s.className='sheet';
   $('#qq-yes').onclick=()=>{s.className='sheet';saveProf();quiz=null;document.body.classList.remove('inquiz');go('home')};
 };
-function route(){if(quiz)return;const v=(location.hash||'#home').slice(1);show(['home','book','stats','bank','xp','rank','leave','cal','dex'].includes(v)?v:'home');render()}
+function route(){if(quiz)return;const v=(location.hash||'#home').slice(1);show(['home','book','stats','bank','xp','rank','leave','cal','dex','garden'].includes(v)?v:'home');render()}
 addEventListener('hashchange',route);
 
 $('#l-scene').innerHTML='<svg id="l-svg" aria-hidden="true"></svg>';scene($('#l-svg'),{p:palette(),t:.3,seed:3});
