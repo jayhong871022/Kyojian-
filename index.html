@@ -281,6 +281,7 @@ select{font:16px "Noto Sans TC",sans-serif;min-height:48px;padding:8px 12px;bord
     <h3 class="disp" style="font-size:22px">目前題庫</h3>
     <table class="tbl" id="bk-table"></table>
     <div class="small mute" style="margin-top:4px">App 版本 <span id="app-ver"></span>・<span id="app-diag"></span></div>
+    <button class="chip" id="app-news" style="margin-top:8px;font-size:13px;min-height:34px">📮 版本更新紀錄 ›</button>
     <div class="small mute" style="margin-top:8px">預設題庫整理自 94–115 年度考古題與官方選擇題參考答案（107 年度未公布試題，收錄官方範例題）；少數題目原檔為圖片或文字破損已略過。</div>
   </div>
   <div class="card" style="margin-top:14px">
@@ -582,7 +583,7 @@ body.inquiz nav.tabs{display:none}
 {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const APP_VER='2026-12-24.03';
+const APP_VER='2026-12-24.04';
 const dc=x=>x==null?x:JSON.parse(JSON.stringify(x));
 const SUBJ={E:'教育理念與實務',D:'青少年發展與輔導',C:'課程教學與評量',L:'國語文能力測驗'};
 const SHORT={E:'教育理念',D:'青少年發展',C:'課程教學',L:'國語文'};
@@ -1396,6 +1397,35 @@ function dexInit(){
 function sikaCheck(silent){const t=today(),end=prof.days[t]&&prof.days[t].sets?t:addDays(t,-1);if(end.slice(5,7)==='12'&&addDays(end,-6).slice(5,7)==='12'&&streak()>=7)unlockSp('sika',silent)}
 
 
+
+/* 版本更新快報：CHANGELOG 新的放最前面；kind:'feat' 功能更新、'fix' 修正與調整 */
+const CHANGELOG=[
+ {v:'2026-12-24.04',d:'12/24',kind:'feat',t:'🌱 植物花園開張了！',
+  items:['圖鑑裡解鎖的植物，現在可以種進「我的花園」，最多可以開到 18 格花圃','種下的植物會長在首頁的山路旁，陪你一路爬上山','每種植物都有自己的花季，當季的植物旁邊會閃閃發光','新增這個「版本更新快報」，以後有新東西都會先跟你說'],
+  cta:'快到首頁山路左下角，找找「我的花園」的路牌吧！把你一路收集的植物種下去，看看你的花園會長成什麼樣子 🌸',go:'garden',goT:'去我的花園看看'},
+ {v:'2026-12-24.02',d:'12/24',kind:'fix',t:'📝 解析更好讀了',
+  items:['作答時選項會隨機排序，所以解析不再寫 A、B、C、D，改成直接寫出選項內容','補齊幾題缺少的解析']},
+ {v:'2026-12-12.01',d:'12/12',kind:'feat',t:'⛰️ 連續 7 天就能登頂',
+  items:['登山路線縮短了，手機上不會再走出畫面','連續 7 天都有刷題，就能在山頂插上「頂」字旗'],
+  cta:'連續刷 7 天，親手把旗子插上山頂吧！'},
+ {v:'2026-12-11.03',d:'12/11',kind:'feat',t:'🐾 夥伴動起來了',
+  items:['爬山夥伴會跟著你走、在天上盤旋，或是在旁邊蹦蹦跳','點一下夥伴，牠會開心地跳起來'],
+  cta:'回首頁點點你的夥伴，跟牠打聲招呼吧！'}];
+const verCmp=(a,b)=>String(a).localeCompare(String(b),undefined,{numeric:true});
+function newsHtml(list){return list.map(e=>`<div style="margin-top:14px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card)">
+  <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b style="font-size:16px">${esc(e.t)}</b><span class="small mute">${esc(e.d)}・${e.kind==='feat'?'新功能':'修正與調整'}</span></div>
+  <ul style="margin:8px 0 0;padding-left:1.2em;line-height:1.65" class="small">${e.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+  ${e.cta?`<div class="small" style="margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--greenbg);color:var(--green);line-height:1.6">${esc(e.cta)}</div>`:''}</div>`).join('')}
+function showNews(list,title){const sh=$('#sheet');sh.className='sheet on';const g=list.find(e=>e.go);
+  $('#sheet-in').innerHTML=`<h3 class="disp" style="margin:0">${esc(title)}</h3><div class="small mute" style="margin-top:2px">目前版本 ${esc(APP_VER)}</div>${newsHtml(list)}
+   ${g?`<button class="btn" style="width:100%;margin-top:14px" id="nw-go">${esc(g.goT||'去看看')}</button>`:''}<button class="btn ${g?'ghost':''}" style="width:100%;margin-top:8px" id="nw-ok">${g?'晚點再說':'知道了'}</button>`;
+  $('#nw-ok').onclick=()=>sh.className='sheet';
+  if(g)$('#nw-go').onclick=()=>{sh.className='sheet';go(g.go)}}
+function whatsNew(tries=0){if(quiz)return;const sh=$('#sheet');if(sh.classList.contains('on')){if(tries<20)setTimeout(()=>whatsNew(tries+1),1500);return}
+  const seen=prof.seenVer;if(seen&&verCmp(seen,APP_VER)>=0)return;
+  const fresh=!seen&&!Object.keys(prof.days||{}).length;prof.seenVer=APP_VER;saveProf();if(fresh)return;
+  const list=(seen?CHANGELOG.filter(e=>verCmp(e.v,seen)>0):CHANGELOG.slice(0,1)).slice(0,3);if(!list.length)return;
+  showNews(list,'📮 版本更新快報')}
 /* 植物花園 */
 const GD_H={rhodo:14.8,maple:21.6,fir:30,lily:23,sakura:23.8,edelweiss:21.2,sassafras:25,quillwort:19,silvergrass:27.1,plum:28.8,rapeseed:22.4,kapok:29,tungflower:28,goldshower:19.4,flametree:26.9,cypress:38.6,juniper:26.5,orchid:18};
 const gdSc=(id,h,mx)=>Math.min(mx,h/(GD_H[id]||24));
@@ -2143,6 +2173,7 @@ function renderBank(){
 }
 $('#h-remind').onclick=openRemind;
 $('#ai-tg').onclick=()=>{prof.aiOn=!prof.aiOn;saveProf();renderHome()};
+$('#app-news').onclick=()=>showNews(CHANGELOG,'📮 版本更新紀錄');
 $('#gd-back').onclick=()=>{gdMove=-1;go(['home','book','stats','bank','xp','rank','leave','cal','dex'].includes(gdFrom)?gdFrom:'home')};
 $('#dx-gdgo').onclick=()=>go('garden');
 $('#dx-back').onclick=()=>go(['home','book','stats','bank','xp','rank','leave','cal'].includes(prevView)?prevView:'home');
@@ -2432,6 +2463,7 @@ new MutationObserver(()=>{if(view==='home')renderHome()}).observe(document.docum
   try{dexInit()}catch(e){console.warn('dex',e)}
   try{const nb=Object.keys(prof.badges||{}).length;{const MV={s7:'streakT',s30:'streakT',s100:'streakT',q100:'qT',q500:'qT',q1000:'qT',note10:'noteT',note50:'noteT'};if(MV[prof.showBadge])prof.showBadge=MV[prof.showBadge]}if(prof.badges.top3&&!(prof.badgeT&&prof.badgeT.top3>=0)){delete prof.badges.top3;if(prof.showBadge==='top3')prof.showBadge=null;saveProf()}badgeCheck();if(Object.keys(prof.badges||{}).length!==nb)saveProf()}catch(e){console.warn('badge',e)}repCheck();topLoad();
   if(db&&uid&&prof.lastSet&&boardXP===null){boardXP=prof.xp;boardDN=boardEntry().dn;db.doc('board/'+uid).set(boardEntry()).catch(()=>{})}
+  setTimeout(()=>whatsNew(),900);
   document.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest('.ptp');if(!g)return;g.classList.remove('tap');void g.getBBox();g.classList.add('tap');setTimeout(()=>g.classList.remove('tap'),600)});
   route();bgmArm();
   if(lost)note(`離開這段時間的體力消耗與沒練習扣分：經驗值 −${lost}。`);
