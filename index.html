@@ -571,7 +571,7 @@ body.inquiz nav.tabs{display:none}
 {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const APP_VER='2026-12-12.08';
+const APP_VER='2026-12-24.01';
 const dc=x=>x==null?x:JSON.parse(JSON.stringify(x));
 const SUBJ={E:'教育理念與實務',D:'青少年發展與輔導',C:'課程教學與評量',L:'國語文能力測驗'};
 const SHORT={E:'教育理念',D:'青少年發展',C:'課程教學',L:'國語文'};
@@ -1649,12 +1649,12 @@ function openReport(q,mode){
     const nq=$('#rf-q').value.trim(),no=q.t==='m'?$$('[data-ro]').map(i=>i.value.trim()):null,na=q.t==='m'?$('#rf-a').value:null,note=$('#rf-n').value.trim().slice(0,1000);
     if(!types.length&&!note){$('#rf-msg').textContent='請選擇問題類型或寫一點說明。';return}
     if(!nq||(no&&no.some(x=>!x))){$('#rf-msg').textContent='題目和選項不能留空。';return}
-    const changed=nq!==q.q||(no&&no.join('\u0001')!==q.o.join('\u0001'))||(na&&na!==q.a);
+    const changed=nq!==q.q||(no&&no.join('\u0001')!==q.o.join('\u0001'))||(na&&na!==q.a);const ansChg=!!(na&&na!==q.a);
     const btn=$('#rf-send');btn.disabled=true;btn.textContent='送出中…';
     const fix={q:nq,...(no?{o:no,a:na}:{}),by:uid||'',at:today()};
     try{
       if(changed){applyFix(q.id,fix);if(db)await db.doc('fixes/'+q.id).set(fix);else{const l=JSON.parse(localStorage.getItem('tq-fixes')||'{}');l[q.id]=fix;localStorage.setItem('tq-fixes',JSON.stringify(l))}
-        if(db&&!q.id.startsWith('u'))db.doc('expl/'+q.id).delete().catch(()=>{})}
+        if(ansChg&&db&&!q.id.startsWith('u'))db.doc('expl/'+q.id).delete().catch(()=>{})}
       if(db)await db.collection('reports').add({qid:q.id,types,note,changed:!!changed,by:uid||'',at:today(),open:true});
       else{const l=JSON.parse(localStorage.getItem('tq-reports')||'[]');l.push({qid:q.id,types,note,changed:!!changed,at:today(),open:true});localStorage.setItem('tq-reports',JSON.stringify(l))}
     }catch(e){console.warn('report',e&&e.code);btn.disabled=false;btn.textContent='送出失敗，再試一次';return}
