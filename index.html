@@ -583,7 +583,7 @@ body.inquiz nav.tabs{display:none}
 {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const APP_VER='2026-12-24.04';
+const APP_VER='2026-12-24.05';
 const dc=x=>x==null?x:JSON.parse(JSON.stringify(x));
 const SUBJ={E:'教育理念與實務',D:'青少年發展與輔導',C:'課程教學與評量',L:'國語文能力測驗'};
 const SHORT={E:'教育理念',D:'青少年發展',C:'課程教學',L:'國語文'};
@@ -1424,7 +1424,7 @@ function showNews(list,title){const sh=$('#sheet');sh.className='sheet on';const
 function whatsNew(tries=0){if(quiz)return;const sh=$('#sheet');if(sh.classList.contains('on')){if(tries<20)setTimeout(()=>whatsNew(tries+1),1500);return}
   const seen=prof.seenVer;if(seen&&verCmp(seen,APP_VER)>=0)return;
   const fresh=!seen&&!Object.keys(prof.days||{}).length;prof.seenVer=APP_VER;saveProf();if(fresh)return;
-  const list=(seen?CHANGELOG.filter(e=>verCmp(e.v,seen)>0):CHANGELOG.slice(0,1)).slice(0,3);if(!list.length)return;
+  const miss=seen?CHANGELOG.filter(e=>verCmp(e.v,seen)>0):CHANGELOG.slice(0,1),fx=miss.filter(e=>e.kind!=='feat').slice(0,2),list=miss.filter(e=>e.kind==='feat'||fx.includes(e));if(!list.length)return;
   showNews(list,'📮 版本更新快報')}
 /* 植物花園 */
 const GD_H={rhodo:14.8,maple:21.6,fir:30,lily:23,sakura:23.8,edelweiss:21.2,sassafras:25,quillwort:19,silvergrass:27.1,plum:28.8,rapeseed:22.4,kapok:29,tungflower:28,goldshower:19.4,flametree:26.9,cypress:38.6,juniper:26.5,orchid:18};
