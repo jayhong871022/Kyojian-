@@ -571,7 +571,7 @@ body.inquiz nav.tabs{display:none}
 {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const APP_VER='2026-12-24.01';
+const APP_VER='2026-12-24.02';
 const dc=x=>x==null?x:JSON.parse(JSON.stringify(x));
 const SUBJ={E:'教育理念與實務',D:'青少年發展與輔導',C:'課程教學與評量',L:'國語文能力測驗'};
 const SHORT={E:'教育理念',D:'青少年發展',C:'課程教學',L:'國語文'};
@@ -1077,7 +1077,7 @@ function genExpl(qs){
   const p=(async()=>{
     const data=qs.map(q=>({id:q.id,科目:SUBJ[q.s],題組文章:q.c?q.c.slice(0,1200):undefined,題目:q.q,選項:Object.fromEntries(q.o.map((o,i)=>[LETTERS[i],o])),標準答案:q.a}));
     try{
-      const r=await sample.json(`你是台灣「高級中等以下學校及幼兒園教師資格考試」的解題老師。請為下列每一題選擇題寫解析，繁體中文，每題 80 到 160 字：先說明標準答案為何正確（點出相關理論、學者、法規條文或語文知識），再用一兩句指出其他選項錯在哪裡。標準答案以題目提供的為準，不可更改；「#」代表送分。只輸出 JSON，格式：{"items":[{"id":"題目id","x":"解析"}]}\n\n${JSON.stringify(data)}`,{modelTier:'default'});
+      const r=await sample.json(`你是台灣「高級中等以下學校及幼兒園教師資格考試」的解題老師。請為下列每一題選擇題寫解析，繁體中文，每題 80 到 160 字：先說明標準答案為何正確（點出相關理論、學者、法規條文或語文知識），再用一兩句指出其他選項錯在哪裡。提到任何選項時都直接引用選項文字（例如「建構理論」），不要寫 A、B、C、D 或 (A) 等代號，因為作答時選項順序會隨機調動。標準答案以題目提供的為準，不可更改；「#」代表送分。只輸出 JSON，格式：{"items":[{"id":"題目id","x":"解析"}]}\n\n${JSON.stringify(data)}`,{modelTier:'default'});
       for(const it of (r&&r.items)||[]){if(!it||typeof it.x!=='string'||!BYID[it.id])continue;explMem[it.id]=it.x;if(!it.id.startsWith('u'))putExpl(it.id,{x:it.x,at:today()})}
     }catch(e){console.warn('sample',e&&e.code)}
   })();
