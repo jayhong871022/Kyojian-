@@ -96,6 +96,73 @@ button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-vis
 .subseg button[aria-pressed=true]{background:var(--green);color:#fff;font-weight:500;border:0}
 .goal{margin-top:6px;font-size:15px}
 @keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+#en-ov{position:fixed;inset:0;z-index:3000;background:#0b1216;opacity:0;transition:opacity .25s;display:flex;justify-content:center}
+#en-ov.on{opacity:1}
+.en-in{position:relative;width:100%;max-width:480px;height:100%;overflow:hidden}
+#en-svg{position:absolute;inset:0;width:100%;height:100%;display:block;animation:enUp .45s calc(var(--a) + .55s) ease-out both}
+@keyframes enUp{to{transform:translateY(var(--up,0))}}
+.en-still #en-svg{transform:translateY(var(--up,0))}
+#en-svg g,#en-svg path,#en-svg circle,#en-svg rect,#en-svg ellipse{transform-box:view-box}
+.en-hint{position:absolute;left:50%;translate:-50% 0;top:calc(9% + env(safe-area-inset-top));white-space:nowrap;padding:8px 20px;border-radius:99px;background:rgba(16,26,30,.62);color:#fff;font-weight:700;font-size:16.5px;opacity:0;animation:enHint calc(var(--e) + 700ms) .1s both}
+@keyframes enHint{0%{opacity:0;transform:translateY(8px)}22%,72%{opacity:1;transform:none}100%{opacity:0}}
+.en-panel{position:absolute;left:0;right:0;bottom:0;background:var(--card);color:var(--ink);border-radius:22px 22px 0 0;padding:16px 18px calc(16px + env(safe-area-inset-bottom));text-align:center;max-height:52%;overflow:auto;animation:enPanel .45s calc(var(--a) + .55s) cubic-bezier(.2,.9,.3,1.1) both}
+@keyframes enPanel{from{transform:translateY(105%)}to{transform:none}}
+.en-panel h3{font-size:25px;margin:6px 0 2px}
+.en-tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 12px;border-radius:99px;background:#dceaf3;color:#3f5a6e}
+.en-r2{background:#efdcea;color:#7a4c76}.en-r3{background:#f4dfa6;color:#7a5a10}.en-r4{background:linear-gradient(90deg,#e7b54e,#ffe39a,#e7b54e);color:#4d3606}
+.en-rest{margin-top:8px}.en-rest>div{display:flex;gap:8px;overflow-x:auto;justify-content:safe center;padding:4px 0}
+.en-rest figure{margin:0;flex:none;width:76px}.en-rest figcaption{font-size:11.5px;line-height:1.3;margin-top:2px}
+.en-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.en-btns .btn{min-height:46px;padding:8px 10px;font-size:15.5px}.en-btns #en-act{grid-column:1/3}
+.en-say{animation:enSay .4s calc(var(--a) + .15s) cubic-bezier(.3,1.5,.5,1) both;transform-box:fill-box!important;transform-origin:50% 100%}
+@keyframes enSay{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:none}}
+/* 走獸：從遠方沿著小路跑下來 */
+.en-walk{animation:enWalk 2.1s var(--e) linear both}
+@keyframes enWalk{0%{transform:translate(105px,-98px) scale(.09);opacity:0}5%{opacity:1}34%{transform:translate(-72px,-62px) scale(.26)}66%{transform:translate(56px,-30px) scale(.56)}92%{transform:translate(-6px,2px) scale(1.04)}100%{transform:none;opacity:1}}
+.en-flip-walk{animation:enFlip 2.1s var(--e) step-end both}@keyframes enFlip{0%{transform:none}34%{transform:scaleX(-1)}66%,100%{transform:none}}
+.en-run-walk{animation:enRun .26s var(--e) ease-in-out 8,enPop .5s calc(var(--e) + var(--d)) ease-out}
+@keyframes enRun{0%,100%{transform:none}50%{transform:translateY(-9px) rotate(-4deg)}}
+@keyframes enPop{0%{transform:none}35%{transform:scale(1.07,.9)}65%{transform:translateY(-16px) scale(.96,1.05)}100%{transform:none}}
+.en-sil{opacity:0;animation:enSil 1.5s var(--e) ease-in both}@keyframes enSil{0%,45%{opacity:1}100%{opacity:0}}
+/* 跳、踱步、爬 */
+.en-hop{animation:enSide 1.9s var(--e) linear both}@keyframes enSide{0%{transform:translate(150px,-6px) scale(.7);opacity:0}8%{opacity:1}100%{transform:none;opacity:1}}
+.en-run-hop{animation:enHop .38s var(--e) ease-in-out 5,enPop .5s calc(var(--e) + var(--d)) ease-out}@keyframes enHop{0%,100%{transform:scale(1.05,.92)}50%{transform:translateY(-38px) scale(.96,1.05)}}
+.en-strut,.en-crawl{animation:enSide 2.2s var(--e) ease-out both}
+.en-run-strut{animation:enStr .44s var(--e) ease-in-out 5,enPop .5s calc(var(--e) + var(--d)) ease-out}@keyframes enStr{0%,100%{transform:none}50%{transform:rotate(-5deg) translateY(-3px)}}
+.en-run-crawl{animation:enCr .2s var(--e) steps(2) 11}@keyframes enCr{50%{transform:translateY(-2px)}}
+.en-rustle{animation:enRus .3s var(--e) ease-in-out 5}@keyframes enRus{0%,100%{transform:none}30%{transform:rotate(-6deg)}70%{transform:rotate(6deg)}}
+/* 猛禽：盤旋降落 */
+.en-soar{animation:enSoar 2.4s var(--e) ease-in-out both}@keyframes enSoar{0%{transform:translate(-210px,-260px) scale(.18) rotate(8deg);opacity:0}8%{opacity:1}30%{transform:translate(110px,-230px) scale(.34) rotate(-10deg)}55%{transform:translate(-90px,-150px) scale(.55) rotate(10deg)}78%{transform:translate(50px,-70px) scale(.8) rotate(-7deg)}100%{transform:none;opacity:1}}
+.en-run-soar{animation:enFlap .4s var(--e) ease-in-out infinite}@keyframes enFlap{0%,100%{transform:none}50%{transform:translateY(5px) scaleY(.8)}}
+.en-shade{opacity:0;animation:enShade 1.1s var(--e) linear both}@keyframes enShade{0%{transform:translate(260px,-40px);opacity:0}20%,80%{opacity:.35}100%{transform:translate(-260px,30px);opacity:0}}
+.en-glide{animation:enGlide 1.5s var(--e) cubic-bezier(.4,0,.3,1) both}@keyframes enGlide{0%{transform:translate(190px,-250px) scale(.35) rotate(-24deg);opacity:0}10%{opacity:1}75%{transform:translate(-14px,10px) scale(1) rotate(6deg)}100%{transform:none;opacity:1}}
+.en-hang{animation:enDrop 1.3s var(--e) cubic-bezier(.3,1.4,.5,1) both}@keyframes enDrop{0%{transform:translateY(-190px);opacity:0}25%{opacity:1}100%{transform:none;opacity:1}}
+.en-flutter{animation:enFlut 2.1s var(--e) ease-in-out both}@keyframes enFlut{0%{transform:translate(170px,-190px) scale(.3);opacity:0}10%{opacity:1}30%{transform:translate(60px,-90px) scale(.5)}55%{transform:translate(-90px,-120px) scale(.7)}80%{transform:translate(30px,-50px) scale(.9)}100%{transform:none;opacity:1}}
+.en-run-flutter{animation:enWing .16s var(--e) linear infinite alternate}@keyframes enWing{to{transform:scaleX(.6)}}
+.en-glow{opacity:0;animation:enGl .7s var(--a) ease-out both}@keyframes enGl{0%{opacity:0}40%{opacity:1}100%{opacity:.85}}
+.en-mv.en-glow{animation:enGlowIn 1s calc(var(--e) + 900ms) ease-out both}@keyframes enGlowIn{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}
+.en-mote{opacity:0;animation:enMote 1.2s var(--e) ease-in both}@keyframes enMote{0%{transform:translate(var(--x),var(--y));opacity:0}25%{opacity:1}90%{opacity:1}100%{transform:none;opacity:0}}
+/* 水裡來的 */
+.en-swim{animation:enSwim 2.2s var(--e) ease-out both}@keyframes enSwim{0%{transform:translate(150px,-32px) scale(.42);opacity:0}10%{opacity:1}55%{transform:translate(-64px,-12px) scale(.78)}56%{transform:translate(-64px,-12px) scale(.78)}100%{transform:none;opacity:1}}
+.en-flip-swim{animation:enFlS 2.2s var(--e) step-end both}@keyframes enFlS{0%{transform:none}55%{transform:scaleX(-1)}88%,100%{transform:none}}
+.en-run-swim{animation:enBob .55s var(--e) ease-in-out 4,enPop .5s calc(var(--e) + var(--d)) ease-out}@keyframes enBob{0%,100%{transform:translateY(5px)}50%{transform:translateY(-3px) rotate(-2deg)}}
+.en-leap{animation:enLeap 1.4s var(--e) cubic-bezier(.3,.6,.5,1) both}@keyframes enLeap{0%{transform:translate(90px,40px) rotate(50deg) scale(.6);opacity:0}12%{opacity:1}50%{transform:translate(20px,-120px) rotate(0) scale(1)}80%{transform:translate(-8px,4px) rotate(-14deg)}100%{transform:none;opacity:1}}
+.en-drop{opacity:0;animation:enSplash .8s var(--e) ease-out}@keyframes enSplash{0%{opacity:1;transform:none}60%{opacity:1;transform:translate(var(--x),var(--y))}100%{opacity:0;transform:translate(calc(var(--x)*1.3),10px)}}
+.en-rip{opacity:0;transform-box:fill-box!important;transform-origin:center;animation:enRip 1.1s var(--e) ease-out}@keyframes enRip{0%{opacity:.9;transform:scale(.3)}100%{opacity:0;transform:scale(2)}}
+/* 植物：剪影長出來，再由下往上變成實體 */
+.en-grow{animation:enGrow .85s var(--e) cubic-bezier(.3,1.5,.5,1) both}@keyframes enGrow{0%{transform:scale(.25,.02);opacity:0}15%{opacity:1}100%{transform:none;opacity:1}}
+.en-psil{animation:enPs .3s calc(var(--e) + 2.2s) linear both}@keyframes enPs{to{opacity:0}}
+.en-scan{opacity:0;animation:enScan 1.3s var(--e) linear}@keyframes enScan{0%{opacity:0;transform:translateY(4px)}12%,85%{opacity:.95}100%{opacity:0;transform:translateY(-175px)}}
+/* 亮相 */
+.en-spark{opacity:0;animation:enSp 1.1s var(--a) ease-out}@keyframes enSp{0%{opacity:0;transform:scale(.3)}25%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(120deg)}}
+.en-rays{opacity:0;animation:enRayIn .6s var(--a) ease-out both,enTurn 24s linear infinite}@keyframes enRayIn{from{opacity:0}to{opacity:1}}@keyframes enTurn{to{transform:rotate(360deg)}}
+/* 傳說 */
+.en-black{animation:enBlk .5s 1.65s ease-out both}@keyframes enBlk{to{opacity:0;visibility:hidden}}
+.en-foot{opacity:0;animation:enFoot 1.4s var(--e) ease-out both}@keyframes enFoot{0%{opacity:0}18%{opacity:1}100%{opacity:.35}}
+.en-flash{opacity:0;animation:enFla .8s 1.55s ease-out}@keyframes enFla{0%{opacity:0}30%{opacity:.9}100%{opacity:0}}
+.en-r-dark .en-hint{color:#ffe08a}
+.en-still .en-hint{display:none}
+.en-still *{animation:none!important}.en-still .en-glow,.en-still .en-rays{opacity:1}
+.en-still .en-in,.en-still .en-panel{animation:none}
 #pc-ov{position:fixed;inset:0;z-index:3000;background:rgba(20,24,28,0);display:flex;align-items:center;justify-content:center;transition:background .25s}
 #pc-ov.on{background:rgba(20,24,28,.74)}
 .pcov-in{width:min(90vw,420px);text-align:center;color:#fff}
@@ -535,7 +602,7 @@ select{font:16px "Noto Sans TC",sans-serif;min-height:48px;padding:8px 12px;bord
   <div class="dxg dxh" id="dx-sc"></div>
   <div class="dxhint">← 左右滑動看更多 →</div>
   <div class="dxhd"><h2 class="sub">山中動植物圖鑑</h2><span style="display:flex;gap:6px"><button class="chip" id="dx-gdgo" style="font-size:13px;min-height:34px">我的花園 ›</button><button class="chip" id="dx-palgo" style="font-size:13px;min-height:34px" hidden></button></span></div>
-  <div class="mute small">依刷題習慣解鎖，點已收集的動物卡可以選「今天陪我爬山」；植物只收藏欣賞</div>
+  <div class="mute small">依刷題習慣解鎖，點已收集的動物卡可以選「陪我爬山」，牠會一直陪你，直到你換夥伴；植物只收藏欣賞</div>
   <div class="chips" data-dxf="sp" style="margin-top:8px"><button class="chip" data-f="all">全部</button><button class="chip" data-f="own">已收集</button><button class="chip" data-f="not">未收集</button></div>
   <div class="dxg dxh" id="dx-sp"></div>
   <div class="dxhint">← 左右滑動看更多 →</div>
@@ -630,7 +697,7 @@ body.inquiz nav.tabs{display:none}
 {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const APP_VER='2026-12-25.04';
+const APP_VER='2026-12-25.05';
 const dc=x=>x==null?x:JSON.parse(JSON.stringify(x));
 const SUBJ={E:'教育理念與實務',D:'青少年發展與輔導',C:'課程教學與評量',L:'國語文能力測驗',T:'進階挑戰・教甄題'};
 const SHORT={E:'教育理念',D:'青少年發展',C:'課程教學',L:'國語文',T:'教甄'};
@@ -1265,9 +1332,9 @@ function finishQuiz(){
   ${dexResult(quiz.dexEv)}
   <button class="btn" id="r-home" style="width:100%;margin-top:24px">回到首頁</button>
   <button class="btn ghost" id="r-again" style="width:100%;margin-top:12px">再刷一組</button>`;
-  const k=quiz.kind,wasMk=!!mk;quiz=null;document.body.classList.remove('inquiz');show('result');
+  const k=quiz.kind,wasMk=!!mk,enN=(quiz.dexEv||[]).filter(e=>e.k==='sp').map(e=>e.id);quiz=null;document.body.classList.remove('inquiz');show('result');
   {const pid=palId();scene($('#r-svg'),{p:palette(),t:.93,flag:true,seed:2,tall:true,skin:skinOn(),pal:pid&&palActive(pid)?pid:null})}
-  bindDexResult();if(pcG)setTimeout(()=>pcShowGet(pcG),700);
+  bindDexResult();if(enN.length||pcG)setTimeout(()=>spShow(enN,{done:()=>pcShowGet(pcG)}),enN.length?500:700);
   $('#r-home').onclick=()=>go('home');
   $('#r-again').onclick=()=>wasMk?go('leave'):k==='review'?startReview():k.startsWith('sch|')?(go('dex'),setTimeout(()=>openSch(k.slice(4)),50)):startMenu(k);
   if(wasMk)$('#r-again').textContent='回到請假頁';
@@ -1674,6 +1741,9 @@ const NSK=['academy','jinbang','wuyue','sanjian','angel','alitrain','mingyue'];
 
 /* 版本更新快報：CHANGELOG 新的放最前面；kind:'feat' 功能更新、'fix' 修正與調整 */
 const CHANGELOG=[
+ {v:'2026-12-25.05',d:'12/25',kind:'feat',t:'🐾 動植物登場囉！',
+  items:['遇見新的動植物時，牠們會親自登場：有的從遠方跑來，有的從天上飛下來，植物會從剪影慢慢長成實體','圖鑑卡新增「重看登場」，以前收集到的動植物也能看','爬山夥伴選好之後會一直陪著你，直到你換下一位'],
+  cta:'打開圖鑑，點一張你最喜歡的動植物，按「重看登場」看看牠是怎麼來到你身邊的吧！說不定還有會先留下腳印的神秘朋友…… 👣',go:'dex',goT:'去圖鑑看看'},
  {v:'2026-12-25.04',d:'12/25',kind:'feat',t:'📚 教甄題庫補齊囉！',
   items:['「進階挑戰・教甄題」從 650 題增加到 2,781 題，每題都有解析','答案比較有爭議的題目，解析第一行會先提醒「此答案有討論空間」','學者卡也收進更多教甄題'],
   cta:'高山秘境的路一下子變長了！到首頁往下滑，選一科教甄題，看看今天能走到哪裡吧 🏔️',go:'home',at2:'#h-tz',goT:'去挑戰教甄題'},
@@ -1823,12 +1893,90 @@ const skinOn=()=>{if(TEST.skin!==undefined)return TEST.skin;const k=prof.skin;re
 function skinCheck(silent){prof.skins=prof.skins||{};for(const k of SKINS)if(!prof.skins[k[0]]&&k[4]()>=k[5]){prof.skins[k[0]]=today();if(!silent)dexEv({k:'skin',id:k[0]})}}
 /* 今日夥伴 */
 const isPlant=id=>SPB[id]&&(SPB[id][7]==='plant'||SPB[id][7]==='fish');
-const palId=()=>{const p=prof.pal;return p&&p.d===today()&&DX().u[p.id]&&!isPlant(p.id)?p.id:null};
+const palId=()=>{const p=prof.pal;return p&&DX().u[p.id]&&!isPlant(p.id)?p.id:null};
 const palTimeOn=()=>prof.palTime!==false;
 const palActive=id=>{const a=ACT[SPB[id][6]];return !palTimeOn()||!a||a.includes(slotNow())};
 function palNext(id){const a=ACT[SPB[id][6]],s=slotNow();for(let i=1;i<=8;i++){const k=(s+i)%8;if(a.includes(k))return String(k*3).padStart(2,'0')+':00'}return''}
 const ACTTXT={all:'全天都在',day:'白天出沒（06:00–21:00）',night:'夜間出沒（18:00–06:00）',night2:'夜晚發光（18:00–03:00）'};
 function setPal(id){prof.pal=id?{id,d:today()}:null;saveProf()}
+/* ---------- 動植物登場動畫 ---------- */
+const EN_KIND={otter:'swim',salmon:'leap'};
+const enKind=id=>EN_KIND[id]||(SPB[id][7]==='plant'?'plant':palKind(id));
+const EN_HINT={walk:'咦？遠方好像有個黑影……',hop:'草叢裡好像有動靜……',strut:'有腳步聲慢慢靠近……',crawl:'落葉底下有東西在動……',soar:'一道影子從天上掠過……',glide:'樹梢沙沙作響……',hang:'樹枝輕輕晃了一下……',flutter:'點點光芒聚了過來……',glow:'點點光芒聚了過來……',swim:'水面泛起了漣漪……',leap:'水面泛起了漣漪……',plant:'土裡好像冒出了什麼……'};
+const EN_RAR=['','普通','稀有','珍稀','傳說'];
+const EN_DUR={walk:2100,hop:1900,strut:2200,crawl:2200,soar:2400,glide:1500,hang:1300,flutter:2100,glow:1900,swim:2200,leap:1400,plant:2300};
+const enDark=(s,c)=>s.replace(/fill="(?!none)[^"]*"/g,`fill="${c}"`).replace(/stroke="(?!none)[^"]*"/g,`stroke="${c}"`);
+function enSlot(id){const a=ACT[SPB[id][6]],n=slotNow();return !a||a.includes(n)?n:a.includes(7)?7:3}
+function enSvg(id,still){
+  const k=enKind(id),slot=enSlot(id),P=SLOTS[slot],[,sT,sB,mt,snow,pd,pl,hill,patch,cream,front]=P,C=P.cel||{},r4=SPB[id][2]===4,rar=SPB[id][2],night=!!C.stars;
+  const e0=r4?1900:800,D=EN_DUR[k],A=e0+D,rr=i=>{const x=Math.sin(31+i*17.3)*1e4;return x-Math.floor(x)},sil=night?'#05090f':'#22302b';
+  const wat=k==='swim'||k==='leap',sky=['soar','glide','hang','glow'].includes(k),lift=k==='soar'?70:k==='glide'?40:k==='hang'?70:k==='glow'?40:0,spr=sprite(id);
+  let g=`<defs><linearGradient id="enS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sT}"/><stop offset="1" stop-color="${sB}"/></linearGradient><radialGradient id="enG"><stop offset="0" stop-color="#fff3b8" stop-opacity=".85"/><stop offset=".5" stop-color="#ffe08a" stop-opacity=".3"/><stop offset="1" stop-color="#ffe08a" stop-opacity="0"/></radialGradient><filter id="enB" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".03 .09" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="8"/></filter></defs><rect width="390" height="844" fill="url(#enS)"/>`;
+  if(night)for(let i=0;i<40;i++)g+=`<circle cx="${rr(i)*390}" cy="${rr(i+40)*330}" r="${rr(i+80)*1.3+.4}" fill="#fff" opacity="${.4+rr(i+9)*.5}"/>`;
+  if(C.moon)g+=`<circle cx="300" cy="150" r="24" fill="#f3efd8" opacity=".12"/><circle cx="300" cy="150" r="17" fill="#f3efd8"/><circle cx="308" cy="144" r="15" fill="${sT}"/>`;
+  if(C.sun)g+=`<circle cx="92" cy="165" r="44" fill="${C.sun[3]}" opacity=".25"/><circle cx="92" cy="165" r="24" fill="${C.sun[3]}"/>`;
+  if(!night)g+=`<path d="M230 130q38-6 76-9M40 230q30-5 58-8" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none" opacity=".6"/>`;
+  g+=`<path d="M-10 420L60 318L104 352L186 252L262 346L318 296L400 380V520H-10Z" fill="${mt}" filter="url(#enB)"/><path d="M186 252L212 284L196 278L174 292L160 284Z" fill="${snow}" opacity=".9"/>`;
+  g+=`<path d="M-10 412Q90 374 190 392T400 366V560H-10Z" fill="${nmix(pl,mt,.5)}" filter="url(#enB)"/>`+[[22,410,66,24],[48,406,92,32],[322,394,70,26],[350,392,104,36],[384,390,82,30],[250,396,40,15]].map(([x,y,h,w])=>pine(x,y,h,w,nmix(pd,mt,.38),nmix(pl,mt,.38))).join('');
+  g+=`<path d="M-10 446Q130 412 240 418T400 400V860H-10Z" fill="${hill}" filter="url(#enB)"/>`;
+  /* 遠方彎下來的小路 */
+  if(!wat)g+=`<path d="M300 408Q250 414 160 428Q96 440 128 454Q190 466 246 474Q262 484 196 506" stroke="${cream}" stroke-width="7" stroke-linecap="round" fill="none" opacity=".55" filter="url(#enB)"/>`;
+  g+=`<path d="M-10 470Q30 460 70 470Q30 482 -10 486zM300 520q40-14 100-16v14q-60 4-100 2zM20 590q60-14 130-10-50 14-130 10z" fill="${patch}" opacity=".7"/>`;
+  if(wat)g+=`<ellipse cx="195" cy="516" rx="176" ry="44" fill="${nmix('#4d9ac4',sT,.4)}"/><ellipse cx="195" cy="512" rx="164" ry="36" fill="${nmix('#7fc0de',sB,.3)}"/>`;
+  g+=[[8,586,176,64],[40,604,120,46],[384,580,196,70],[352,600,104,42]].map(([x,y,h,w])=>pine(x,y,h,w,pd,pl)).join('');
+  /* 珍稀與傳說的光芒 */
+  const cy=500-lift-46;
+  if(rar>=2)g+=`<circle class="en-glow" style="--a:${A-150}ms" cx="195" cy="${cy}" r="${rar>=3?165:125}" fill="url(#enG)"/>`;
+  if(rar>=3)g+=`<g transform="translate(195 ${cy})"><g class="en-rays" style="--a:${A-150}ms">${[...Array(12)].map((_,i)=>`<path d="M-7 -60L0 -210L7 -60z" transform="rotate(${i*30})" fill="${r4?'#ffd45a':'#fff3b8'}" opacity="${i%2?.28:.45}"/>`).join('')}</g></g>`;
+  if(k==='hang')g+=`<path d="M400 ${500-lift-118}Q290 ${500-lift-112} 120 ${500-lift-104}" stroke="${nmix('#5a4030',sT,night?.4:.1)}" stroke-width="8" stroke-linecap="round" fill="none"/>`;
+  /* 主角 */
+  const main=still?'':` en-mv en-${k}`;
+  if(k==='plant'){
+    g+=`<g transform="translate(195 506)"><ellipse rx="56" ry="9" fill="${front}" opacity=".35"/><g class="${still?'':'en-grow'}" style="--e:${e0}ms"><g class="en-star">${still?spr:`<g class="en-psil" style="--e:${e0}ms">${enDark(spr,sil)}</g><clipPath id="enC"><rect x="-60" y="4" width="120" height="0"><animate attributeName="y" from="4" to="-64" begin="${(e0+900)/1000}s" dur="1.3s" fill="freeze"/><animate attributeName="height" from="0" to="70" begin="${(e0+900)/1000}s" dur="1.3s" fill="freeze"/></rect></clipPath><g clip-path="url(#enC)">${spr}</g>`}</g></g>${still?'':`<ellipse class="en-scan" style="--e:${e0+900}ms" rx="110" ry="13" fill="url(#enG)"/>`}</g>`;
+  }else{
+    if(k==='soar'&&!still)g+=`<ellipse class="en-shade" style="--e:${e0-500}ms" cx="195" cy="506" rx="46" ry="9" fill="#10201a"/>`;
+    if(k==='flutter'||k==='glow')g+=still?'':[...Array(12)].map((_,i)=>{const a=i/12*6.283;return`<g transform="translate(195 ${cy})"><circle class="en-mote" style="--e:${e0+i*70}ms;--x:${Math.cos(a)*190}px;--y:${Math.sin(a)*170}px" r="${3+i%3}" fill="${night?'#e8f06a':'#fff2a8'}"/></g>`}).join('');
+    if(wat&&!still)g+=[0,1,2].map(i=>`<ellipse class="en-rip" style="--e:${(k==='leap'?e0-300:A-500)+i*260}ms" cx="195" cy="510" rx="70" ry="15" fill="none" stroke="#fff" stroke-width="2.5"/>`).join('');
+    const sh=`<ellipse rx="44" ry="7" fill="#10201a" opacity="${wat?0:sky||k==='flutter'?.14:.25}"/>`;
+    const body=still?spr:`${spr}<g class="en-sil en-sil-${k}" style="--e:${e0}ms">${enDark(spr,sil)}</g>`;
+    g+=`<g transform="translate(195 506)">${sky?sh:''}<g transform="translate(0 ${-lift})"><g class="${main}" style="--e:${e0}ms">${sky?'':sh}<g class="${still?'':'en-flip en-flip-'+k}" style="--e:${e0}ms"><g class="${still?'':'en-run en-run-'+k}" style="--e:${e0}ms;--d:${D}ms"><g class="en-star">${body}</g>${k==='swim'?`<ellipse cy="3" rx="104" ry="13" fill="${nmix('#7fc0de',sB,.3)}"/><path d="M-84-3q14-6 28 0t28 0t28 0t28 0t28 0" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".75"/>`:''}</g></g></g></g></g>`;
+    if(k==='leap'&&!still)g+=[...Array(9)].map((_,i)=>`<circle class="en-drop" style="--e:${e0+120}ms;--x:${(i-4)*17}px;--y:${-60-rr(i)*70}px" cx="195" cy="506" r="${3+rr(i+4)*3}" fill="#d6ecf6"/>`).join('');
+    if((k==='hop'||k==='crawl'||k==='strut')&&!still)g+=`<g transform="translate(330 508)"><g class="en-rustle" style="--e:${e0-600}ms">${[-26,-14,-4,8,20].map((x,i)=>`<path d="M${x} 6Q${x-6} ${-26-i%2*12} ${x+(i-2)*7} ${-46-i%3*9}Q${x+8} -20 ${x+10} 6z" fill="${i%2?pl:pd}"/>`).join('')}</g></g>`;
+  }
+  /* 亮相的星星與花瓣 */
+  if(!still)g+=[...Array(k==='plant'?14:rar>=2?12:6)].map((_,i,a)=>{const an=i/a.length*6.283+.3,d=95+rr(i)*60,pet=k==='plant';return`<g transform="translate(195 ${cy})"><path class="en-spark" style="--a:${A-100+i*25}ms;--x:${Math.cos(an)*d}px;--y:${Math.sin(an)*d*.8+(pet?30:0)}px" d="${pet?'M0-6Q6-3 0 6Q-6-3 0-6z':'M0-8L2-2 8 0 2 2 0 8-2 2-8 0-2-2z'}" fill="${pet?(['#f4b8c8','#fff2a8','#a9d68f'])[i%3]:'#fff3b8'}"/></g>`}).join('');
+  g+=[[60,650],[118,672],[300,664],[338,636],[212,684],[24,676]].map(([x,y],i)=>`<path d="M${x} ${y}q-3-13-9-19M${x} ${y}q0-15 2-24M${x} ${y}q4-12 11-17" stroke="${i%2?pd:pl}" stroke-width="3" stroke-linecap="round" fill="none"/>${i%3?'':`<circle cx="${x+22}" cy="${y-6}" r="3.4" fill="${cream}"/><circle cx="${x+31}" cy="${y+2}" r="2.6" fill="${cream}"/>`}`).join('');
+  g+=`<path d="M-10 700Q190 672 400 690V860H-10Z" fill="${front}" filter="url(#enB)"/>`;
+  /* 傳說：全黑中的腳印（或嫩芽的光點） */
+  if(r4&&!still)g+=`<g class="en-black"><rect width="390" height="844" fill="#05080c"/>${[...Array(7)].map((_,i)=>{const x=330-i*24,y=300+i*32,s=.5+i*.11;return`<g class="en-foot" style="--e:${250+i*190}ms" transform="translate(${x} ${y}) rotate(${215+(i%2?9:-9)}) scale(${s})">${k==='plant'?'<circle r="7" fill="#ffe08a"/>':k==='soar'||SPB[id][7]==='bird'?'<path d="M0 12V-12M0 0L-10-10M0 0L10-10" stroke="#ffe08a" stroke-width="4" stroke-linecap="round" fill="none"/>':'<ellipse cy="5" rx="9" ry="7.5" fill="#ffe08a"/><circle cx="-9" cy="-6" r="3.4" fill="#ffe08a"/><circle cx="-3" cy="-10" r="3.6" fill="#ffe08a"/><circle cx="4" cy="-10" r="3.6" fill="#ffe08a"/><circle cx="10" cy="-5" r="3.4" fill="#ffe08a"/>'}</g>`}).join('')}</g><rect class="en-flash" width="390" height="844" fill="#ffe7a0"/>`;
+  return{svg:`<svg id="en-svg" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${g}</svg>`,A,e0,lift,k}}
+const nmix=(a,b,t)=>{const h=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)),A=h(a),B=h(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')};
+/* ids：這次得到的全部；最稀有的一種完整登場，其餘排成小卡 */
+function spShow(ids,{replay=false,done=null}={}){ids=[...new Set(ids)].filter(i=>SPB[i]);if(!ids.length){if(done)done();return}
+  const id=ids.reduce((a,b)=>SPB[b][2]>SPB[a][2]?b:a),rest=ids.filter(x=>x!==id),s=SPB[id],pl=isPlant(id),fish=s[7]==='fish',old=$('#en-ov');if(old)old.remove();
+  const ov=document.createElement('div');ov.id='en-ov';ov.setAttribute('role','dialog');ov.setAttribute('aria-label','新的圖鑑：'+s[1]);
+  let still=false;try{still=matchMedia('(prefers-reduced-motion:reduce)').matches}catch{}
+  const quote=q=>{if(q.length<=13)return[q];let c=-1;for(const m of q.matchAll(/[，；。]/g))if(m.index<q.length-1&&(c<0||Math.abs(m.index+1-q.length/2)<Math.abs(c-q.length/2)))c=m.index+1;if(c<5)c=Math.ceil(q.length/2);return[q.slice(0,c),q.slice(c)]};
+  const draw=()=>{const E=enSvg(id,still),q=quote(s[4]);
+    const act=pl?(fish?'':gdArr().includes(id)?'':'<button class="btn" id="en-act">種進花園</button>'):palId()===id?'':'<button class="btn" id="en-act">設為爬山夥伴</button>';
+    ov.innerHTML=`<div class="en-in${still?' en-still':''}" style="--a:${E.A}ms">${E.svg}<div class="en-hint" style="--e:${E.e0}ms">${s[2]===4?'傳說的足跡……':EN_HINT[E.k]}</div>
+     <div class="en-panel"><div class="en-tag en-r${s[2]}">${replay?'圖鑑':'新的圖鑑'}・${EN_RAR[s[2]]} ${STAR(s[2])}</div><h3 class="disp">${esc(s[1])}</h3><div class="small mute">${esc(s[3])}</div>
+     ${rest.length?`<div class="en-rest"><span class="small mute">這次還遇見</span><div>${rest.map(x=>`<figure>${spArt(x,46)}<figcaption>${esc(SPB[x][1])}</figcaption></figure>`).join('')}</div></div>`:''}
+     <div class="en-btns">${act}${replay?'<button class="btn ghost" id="en-again">再看一次</button>':'<button class="btn ghost" id="en-dex">看圖鑑</button>'}<button class="btn ghost" id="en-ok">${replay?'關閉':'收下'}</button></div></div></div>`;
+    /* 依圖案大小縮放，並把台詞放在主角上方 */
+    const st=ov.querySelector('.en-star'),b=st.getBBox(),sc=Math.min(190/b.width,(s[7]==='plant'?165:135)/b.height,6.2);st.setAttribute('transform',`scale(${sc.toFixed(2)})`);
+    const top=506-E.lift+b.y*sc-26,w=Math.max(...q.map(x=>x.length))*15.5+30,h=q.length*22+16,y=Math.max(150,top-h);
+    ov.querySelector('#en-svg').insertAdjacentHTML('beforeend',`<g class="en-say"><path d="M${195-w/2+14} ${y}h${w-28}q14 0 14 14v${h-28}q0 14 -14 14H203l-8 11-8-11H${195-w/2+14}q-14 0-14-14v-${h-28}q0-14 14-14z" fill="#fbfaf5"/>${q.map((x,i)=>`<text x="195" y="${y+23+i*22}" font-size="15.5" text-anchor="middle" fill="#22302b" style="font-family:'Noto Sans TC',sans-serif">${esc(x)}</text>`).join('')}</g>`);
+    /* 小螢幕或小卡較多時，把畫面往上推，避免面板蓋住主角 */
+    {const p=ov.querySelector('.en-panel'),v=ov.querySelector('#en-svg'),H=ov.clientHeight,W=ov.querySelector('.en-in').clientWidth,z=Math.max(W/390,H/844),foot=H/2+(522-422)*z,up=foot-(H-p.offsetHeight);if(up>0)v.style.setProperty('--up',-Math.round(up)+'px')}
+    const t0=performance.now();
+    ov.querySelector('.en-in').onclick=e=>{if(e.target.closest('button')||still)return;if(performance.now()-t0<E.A+500){still=true;draw()}};
+    $('#en-ok').onclick=()=>close();
+    const d=$('#en-dex');if(d)d.onclick=()=>{close(true);go('dex');setTimeout(()=>openSp(id),120)};
+    const ag=$('#en-again');if(ag)ag.onclick=()=>{try{still=matchMedia('(prefers-reduced-motion:reduce)').matches}catch{still=false}draw()};
+    const ac=$('#en-act');if(ac)ac.onclick=()=>{if(pl){gdPlant(id);if(gdArr().includes(id)){ac.textContent='已種進花園 ✓';ac.disabled=true}}else{setPal(id);ac.textContent='已設為爬山夥伴 ✓';ac.disabled=true}}};
+  const close=skip=>{ov.classList.remove('on');setTimeout(()=>{ov.remove();if(done)done(skip)},250)};
+  document.body.appendChild(ov);draw();requestAnimationFrame(()=>ov.classList.add('on'))}
 /* 小插圖：原點在地面中央 */
 function sprite(id){
  switch(id){
@@ -1922,12 +2070,12 @@ function renderDex(){renderPcAlbum();renderSkins();{const D=DX(),sl=D.sl||{},N=[
   const d=DX(),scN=SCH.filter(s=>d.u['s:'+s[0]]).length,spN=SP.filter(s=>d.u[s[0]]).length,pid=palId();
   $('#dx-sum').innerHTML=`<div><div class="row small" style="justify-content:space-between"><span>學者</span><span>${scN} / ${SCH.length}</span></div><div class="bar"><i style="width:${scN/SCH.length*100}%;background:#534ab7"></i></div></div><div><div class="row small" style="justify-content:space-between"><span>動植物</span><span>${spN} / ${SP.length}</span></div><div class="bar"><i style="width:${spN/SP.length*100}%;background:var(--green)"></i></div></div>`;
   const on=palTimeOn(),tg=$('#dx-tt');tg.setAttribute('aria-checked',on);$('#dx-tl').textContent=on?'開啟':'關閉';
-  $('#dx-pal').innerHTML=pid?`今天的夥伴：<b style="font-weight:500">${esc(SPB[pid][1])}</b>・${palActive(pid)?'正在首頁陪你爬山':(SPB[pid][7]==='bird'?'回巢休息了':'躲起來了')+'，'+palNext(pid)+' 再出來'}`:'還沒選今天的夥伴，點一張已收集的動物卡就能選。';
+  $('#dx-pal').innerHTML=pid?`爬山夥伴：<b style="font-weight:500">${esc(SPB[pid][1])}</b>・${palActive(pid)?'正在首頁陪你爬山':(SPB[pid][7]==='bird'?'回巢休息了':'躲起來了')+'，'+palNext(pid)+' 再出來'}`:'還沒選爬山夥伴，點一張已收集的動物卡就能選。';
   const F=dxF;$$('[data-dxf]:not([data-dxf=pc])').forEach(c=>c.querySelectorAll('[data-f]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.f===F[c.dataset.dxf]);b.onclick=()=>{F[c.dataset.dxf]=b.dataset.f;renderDex();$('#dx-'+c.dataset.dxf).scrollLeft=0}}));
   $('#dx-scn').textContent=`${scN} / ${SCH.length}`;
   const scRank=s=>d.u['s:'+s[0]]?0:(d.n[s[0]]||0)?1:2,scL=SCH.map((s,i)=>[s,i]).filter(([s])=>F.sc==='all'||(F.sc==='own')===!!d.u['s:'+s[0]]).sort((a,b)=>scRank(a[0])-scRank(b[0])||a[1]-b[1]);
   const spL=SP.map((s,i)=>[s,i]).filter(([s])=>F.sp==='all'||(F.sp==='own')===!!d.u[s[0]]).sort((a,b)=>(d.u[a[0][0]]?0:1)-(d.u[b[0][0]]?0:1)||a[1]-b[1]);
-  const pg=$('#dx-palgo');pg.hidden=!pid;if(pid){pg.textContent=`今日夥伴：${SPB[pid][1]} ›`;pg.onclick=()=>{if(F.sp==='not'){F.sp='all';renderDex()}const el=$(`#dx-sp [data-sp="${pid}"]`);if(el){el.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}}}
+  const pg=$('#dx-palgo');pg.hidden=!pid;if(pid){pg.textContent=`爬山夥伴：${SPB[pid][1]} ›`;pg.onclick=()=>{if(F.sp==='not'){F.sp='all';renderDex()}const el=$(`#dx-sp [data-sp="${pid}"]`);if(el){el.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}}}
   $('#dx-sc').innerHTML=(scL.length?'':'<div class="small mute" style="padding:20px 4px">這裡還沒有卡片</div>')+scL.map(([s,i])=>{const id=s[0],n=d.n[id]||0,need=schNeed(id),un=!!d.u['s:'+id],g=!!d.g[id],bk=un&&schBook(id);
     if(!n)return`<button class="dxc dxq" data-sc="${id}"><div class="dxn">No.${String(i+1).padStart(2,'0')}</div><div class="dxart dxunk">?</div><b>尚未遇見</b><span>${STAR(schRare(id))}</span></button>`;
     if(!un)return`<button class="dxc dxsil" data-sc="${id}"><div class="dxn">No.${String(i+1).padStart(2,'0')}</div>${schSil(64)}<b>？？？</b><span>線索：${esc(s[5])}</span><div class="bar"><i style="width:${n/need*100}%;background:#888780"></i></div><span>${n} / ${need}</span></button>`;
@@ -1936,15 +2084,16 @@ function renderDex(){renderPcAlbum();renderSkins();{const D=DX(),sl=D.sl||{},N=[
     if(!un&&LEGK[id]){const L=LEGK[id],no=spNo(id,i);if(!L.has())return`<button class="dxc dxq" data-sp="${id}"><div class="dxn"><span>${no}</span><span>${STAR(4)}</span></div>${spArt(id,64,1)}<b>？？？</b><span>山中傳說，尚未現身</span><span>需要徽章：${esc(L.bd)}</span></button>`;
       const pr=L.prog();return`<button class="dxc lghint" data-sp="${id}"><i class="dxbk lgtag">足跡出現</i><div class="dxn"><span>${no}</span><span>${STAR(4)}</span></div>${lgTrail(id,64)}<b>${esc(L.clue)}</b><span>${esc(L.task)}</span><div class="bar"><i style="width:${pr/L.need*100}%;background:#c9a24a"></i></div><span>${pr} / ${L.need}</span></button>`}
     if(!un)return`<button class="dxc dxq" data-sp="${id}"><div class="dxn">No.${String(i+1).padStart(2,'0')}</div><div class="dxart dxunk"><svg viewBox="0 0 40 30" width="44" height="34" aria-hidden="true"><path d="M2 28 13 10l7 9 6-7 12 16z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="3 3"/></svg></div><b>樹林裡有動靜</b><span>提示：${esc(s[3])}${id==='firefly'?`（${Object.keys(d.ff||{}).length} / 10）`:''}</span><span>${STAR(s[2])}</span></button>`;
-    return`<button class="dxc dxsp${s[2]===3?' rare':''}${s[2]===4?' lg':''}${pid===id?' sel':''}" data-sp="${id}">${pid===id?'<i class="dxbk dxpal">今天的夥伴</i>':s[2]===4?'<i class="dxbk lgtag">傳說</i>':''}<div class="dxn"><span>${spNo(id,i)}</span><span>${STAR(s[2])}</span></div>${spArt(id,64)}<b>${esc(s[1])}</b><span>${esc(s[3])}</span></button>`}).join('');
+    return`<button class="dxc dxsp${s[2]===3?' rare':''}${s[2]===4?' lg':''}${pid===id?' sel':''}" data-sp="${id}">${pid===id?'<i class="dxbk dxpal">爬山夥伴</i>':s[2]===4?'<i class="dxbk lgtag">傳說</i>':''}<div class="dxn"><span>${spNo(id,i)}</span><span>${STAR(s[2])}</span></div>${spArt(id,64)}<b>${esc(s[1])}</b><span>${esc(s[3])}</span></button>`}).join('');
   $$('#dx-sc [data-sc]').forEach(b=>b.onclick=()=>openSch(b.dataset.sc));
   $$('#dx-sp [data-sp]').forEach(b=>b.onclick=()=>openSp(b.dataset.sp));
 }
 function openSp(id){const s=SPB[id],d=DX(),un=!!d.u[id],pid=palId(),sh=$('#sheet');sh.className='sheet on';
   $('#sheet-in').innerHTML=un?`<div style="max-width:320px;margin:0 auto">${spArt(id,170)}</div><h3 class="disp" style="margin-top:8px">${esc(s[1])} <span class="small mute">${STAR(s[2])}</span></h3><p style="margin:4px 0">「${esc(s[4])}」</p><p class="small mute" style="margin:4px 0">${esc(s[5])}</p><p class="small mute" style="margin:4px 0">取得：${esc(s[3])}・${esc(d.u[id])}</p>${isPlant(id)?`<p class="small mute" style="margin:4px 0">${s[7]==='fish'?'魚兒住在溪裡，會留在圖鑑讓你欣賞，不會陪你爬山。':'植物會留在圖鑑裡讓你欣賞，不會陪你爬山。'}</p>`:`<p class="small mute" style="margin:4px 0">出沒：${esc(ACTTXT[s[6]])}</p>
-    <button class="btn" id="sp-pal" style="width:100%;margin-top:14px">${pid===id?'今天不用陪了':'今天陪我爬山'}</button>`}<button class="btn ghost" id="sp-x" style="width:100%;margin-top:10px">關閉</button>`
+    <button class="btn" id="sp-pal" style="width:100%;margin-top:14px">${pid===id?'讓牠回山裡休息':'陪我爬山'}</button>`}<button class="btn ghost" id="sp-re" style="width:100%;margin-top:10px">重看登場</button><button class="btn ghost" id="sp-x" style="width:100%;margin-top:10px">關閉</button>`
    :LEGK[id]?(LEGK[id].has()?`<div style="max-width:320px;margin:0 auto">${lgTrail(id,170)}</div><h3 class="disp" style="margin-top:8px">${esc(LEGK[id].clue)}</h3><p>${esc(LEGK[id].task)}，就能遇見牠。</p><p class="small mute">目前進度：${LEGK[id].prog()} / ${LEGK[id].need}</p>`:`<div style="max-width:320px;margin:0 auto">${spArt(id,170,1)}</div><h3 class="disp" style="margin-top:8px">山中傳說，尚未現身</h3><p class="small mute">拿到徽章「${esc(LEGK[id].bd)}」後，牠的足跡就會出現。</p>`):`<h3 class="disp">樹林裡有動靜…</h3><p>還沒遇見這個生物。</p><p class="small mute">取得條件：${esc(s[3])}</p><button class="btn ghost" id="sp-x" style="width:100%;margin-top:12px">關閉</button>`;
   $('#sp-x').onclick=()=>sh.className='sheet';
+  const re=$('#sp-re');if(re)re.onclick=()=>{sh.className='sheet';spShow([id],{replay:true,done:()=>{renderDex();openSp(id)}})};
   const b=$('#sp-pal');if(b)b.onclick=()=>{setPal(pid===id?null:id);sh.className='sheet';renderDex()}}
 function openSch(id){const s=SCB[id],d=DX(),n=d.n[id]||0,need=schNeed(id),un=!!d.u['s:'+id],sh=$('#sheet');sh.className='sheet on';
   const qs=Object.entries(schIndex().map).filter(([,a])=>a.includes(id)).map(([q])=>BYID[q]).filter(q=>q&&q.t==='m');
@@ -1957,13 +2106,13 @@ function dexResult(ev){const out=[];const seen=new Set();
   for(const e of ev||[]){const key=e.k+e.id;if(seen.has(key))continue;seen.add(key);
     if(e.k==='trail'){const L=LEGK[e.id];out.push(`<div class="dxres"><div style="width:96px;flex:none">${lgTrail(e.id,64)}</div><div style="flex:1"><div class="small mute">傳說動物的足跡出現了</div><b style="font-weight:500">${esc(L.clue)}</b><div class="small mute">${esc(L.task)}，就能遇見牠。</div></div></div>`);continue}
     if(e.k==='skin'){const k=SKB[e.id];out.push(`<div class="dxres"><div style="width:96px;flex:none">${skinThumb(e.id)}</div><div style="flex:1"><div class="small mute">獲得山景外觀</div><b style="font-weight:500">${esc(k[1])}</b><div class="small mute">${esc(k[3])}</div><button class="chip" data-skin="${e.id}" style="margin-top:6px">立即換上</button></div></div>`);continue}
-    if(e.k==='sp'){const s=SPB[e.id];out.push(`<div class="dxres"><div style="width:96px;flex:none">${spArt(e.id,64)}</div><div style="flex:1"><div class="small mute">新的圖鑑 ${STAR(s[2])}</div><b style="font-weight:500">${esc(s[1])}</b><div class="small mute">${esc(s[4])}</div>${isPlant(e.id)?'':`<button class="chip" data-pal="${e.id}" style="margin-top:6px">今天陪我爬山</button>`}</div></div>`)}
+    if(e.k==='sp'){const s=SPB[e.id];out.push(`<div class="dxres"><div style="width:96px;flex:none">${spArt(e.id,64)}</div><div style="flex:1"><div class="small mute">新的圖鑑 ${STAR(s[2])}</div><b style="font-weight:500">${esc(s[1])}</b><div class="small mute">${esc(s[4])}</div>${isPlant(e.id)?'':`<button class="chip" data-pal="${e.id}" style="margin-top:6px">陪我爬山</button>`}</div></div>`)}
     else if(e.k==='sc'){const s=SCB[e.id];out.push(`<div class="dxres"><div style="width:96px;flex:none">${schArt(e.id,0,64)}</div><div style="flex:1"><div class="small mute">學者圖鑑解鎖</div><b style="font-weight:500">${esc(s[1])}</b><div class="small mute">${esc(s[3].join('・'))}</div></div></div>`)}
     else if(e.k==='gold'){const s=SCB[e.id];out.push(`<div class="dxres"><div style="width:96px;flex:none">${schArt(e.id,1,64)}</div><div style="flex:1"><div class="small mute">金框升級</div><b style="font-weight:500">${esc(s[1])}</b><div class="small mute">相關題連續答對 5 題</div></div></div>`)}
     else if(e.k==='meet'&&!(ev||[]).some(x=>x.k==='sc'&&x.id===e.id)){const s=SCB[e.id];out.push(`<div class="dxres"><div style="width:96px;flex:none">${schSil(64)}</div><div style="flex:1"><div class="small mute">你在山路上遇見一位學者的身影</div><b style="font-weight:500">線索：${esc(s[5])}</b><div class="small mute">${DX().n[e.id]||0} / ${schNeed(e.id)}</div></div></div>`)}}
   return out.join('')}
-function bindDexResult(){$$('[data-skin]').forEach(b=>b.onclick=()=>{prof.skin=b.dataset.skin;saveProf();b.textContent='已換上 ✓';b.disabled=true});$$('[data-pal]').forEach(b=>b.onclick=()=>{setPal(b.dataset.pal);b.textContent='已設為今天的夥伴 ✓';b.disabled=true})}
-function flushDexQ(){if(!dexQ.length||quiz)return;const ev=dexQ;dexQ=[];const s=$('#sheet');s.className='sheet on';$('#sheet-in').innerHTML=dexResult(ev)+'<button class="btn" id="dq-ok" style="width:100%;margin-top:12px">好</button>';bindDexResult();$('#dq-ok').onclick=()=>s.className='sheet'}
+function bindDexResult(){$$('[data-skin]').forEach(b=>b.onclick=()=>{prof.skin=b.dataset.skin;saveProf();b.textContent='已換上 ✓';b.disabled=true});$$('[data-pal]').forEach(b=>b.onclick=()=>{setPal(b.dataset.pal);b.textContent='已設為爬山夥伴 ✓';b.disabled=true})}
+function flushDexQ(){if(!dexQ.length||quiz)return;const all=dexQ,sp=all.filter(e=>e.k==='sp').map(e=>e.id),ev=all.filter(e=>e.k!=='sp');dexQ=[];if(sp.length)return spShow(sp,{done:skip=>{if(ev.length&&!skip){dexQ=ev.concat(dexQ);flushDexQ()}else dexQ=ev.concat(dexQ)}});const s=$('#sheet');s.className='sheet on';$('#sheet-in').innerHTML=dexResult(ev)+'<button class="btn" id="dq-ok" style="width:100%;margin-top:12px">好</button>';bindDexResult();$('#dq-ok').onclick=()=>s.className='sheet'}
 
 
 /* ---------- 我的解析 ---------- */
