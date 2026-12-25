@@ -110,8 +110,8 @@ button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-vis
 .en-panel h3{font-size:25px;margin:6px 0 2px}
 .en-tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 12px;border-radius:99px;background:#dceaf3;color:#3f5a6e}
 .en-r2{background:#efdcea;color:#7a4c76}.en-r3{background:#f4dfa6;color:#7a5a10}.en-r4{background:linear-gradient(90deg,#e7b54e,#ffe39a,#e7b54e);color:#4d3606}
-.en-rest{margin-top:8px}.en-rest>div{display:flex;gap:8px;overflow-x:auto;justify-content:safe center;padding:4px 0}
-.en-rest figure{margin:0;flex:none;width:76px}.en-rest figcaption{font-size:11.5px;line-height:1.3;margin-top:2px}
+.en-btns #en-act+#en-ok,.en-btns #en-ok:only-child{grid-column:1/3}
+.en-all{display:block;margin:10px auto 0;padding:8px 12px;border:0;background:none;color:inherit;opacity:.7;font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
 .en-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.en-btns .btn{min-height:46px;padding:8px 10px;font-size:15.5px}.en-btns #en-act{grid-column:1/3}
 .en-say{animation:enSay .4s calc(var(--a) + .15s) cubic-bezier(.3,1.5,.5,1) both;transform-box:fill-box!important;transform-origin:50% 100%}
 @keyframes enSay{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:none}}
@@ -697,7 +697,7 @@ body.inquiz nav.tabs{display:none}
 {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const APP_VER='2026-12-25.05';
+const APP_VER='2026-12-25.06';
 const dc=x=>x==null?x:JSON.parse(JSON.stringify(x));
 const SUBJ={E:'教育理念與實務',D:'青少年發展與輔導',C:'課程教學與評量',L:'國語文能力測驗',T:'進階挑戰・教甄題'};
 const SHORT={E:'教育理念',D:'青少年發展',C:'課程教學',L:'國語文',T:'教甄'};
@@ -799,9 +799,31 @@ const shownBadge=()=>{const id=prof.showBadge;if(!id||!prof.badges[id])return{bd
 const DAYF=['n','c','en','es','sets','xp','dx','mk','nt','qc','qr','qv','qh','qE','qD','qC','qa','qm','chm','chk','cham','chdn','tn','tc','ts','ks'];
 function mergeRemoteDays(rd){if(!rd||typeof rd!=='object')return;for(const[k,v]of Object.entries(rd)){if(!v||typeof v!=='object'||!/^\d{4}-\d{2}-\d{2}$/.test(k))continue;const l=prof.days[k];if(!l){prof.days[k]=Object.assign({},v);continue}for(const f of DAYF)if((v[f]||0)>(l[f]||0))l[f]=v[f]}}
 let dirty=false,lastSaveAt='',srvDays=null;
-function adoptRemote(r){mergeRemoteDays(r.days);mergeDex(r.dex);if(Array.isArray(r.leaves))for(const L of r.leaves)if(L&&L.id&&!(prof.leaves||[]).some(x=>x.id===L.id))(prof.leaves=prof.leaves||[]).push(L);if(!quiz&&!dirty)for(const k of Object.keys(r))if(k!=='days'&&k!=='leaves'&&k!=='dex')prof[k]=r[k]}
-const _saveProf=saver(async()=>{if(profRef){try{const g=await profRef.get();if(g.exists){const r=dc(g.data());srvDays=Object.keys(r.days||{}).length;mergeRemoteDays(r.days);if(Array.isArray(r.leaves))for(const L of r.leaves)if(L&&L.id&&!(prof.leaves||[]).some(x=>x.id===L.id))(prof.leaves=prof.leaves||[]).push(L);mergeDex(r.dex)}}catch{}
-  await profRef.set(JSON.parse(JSON.stringify(prof)));profExists=true;dirty=false;lastSaveAt=new Date().toLocaleTimeString('zh-TW',{hour12:false});const e=boardEntry();if(e.xp!==boardXP||e.dn!==boardDN||e.av!==boardAV||e.sig!==boardSG||e.bd+e.bc!==boardBD){boardXP=e.xp;boardDN=e.dn;boardAV=e.av;boardSG=e.sig;boardBD=e.bd+e.bc;try{await db.doc('board/'+uid).set(e)}catch(er){console.warn('board',er&&er.code)}}}else try{localStorage.setItem('tq-prof',JSON.stringify(prof))}catch{}});
+/* 多裝置合併（2026-12-25）：pBase 是上次和雲端一致時的紀錄；另一台新增的量＝雲端−pBase，加進這台，而不是整個蓋掉 */
+let pBase={};
+const pCopy=o=>JSON.parse(JSON.stringify(o||{}));
+const PM_CNT=['total','subj','topic','tz','cbN','e8N','earlySets','perfN','revC','notes'],PM_DAY=['n','c','en','es','sets','xp','mk','nt','qc','qv','qh','qE','qD','qC','qa','qm','tn','tc','ts','ks'],PM_MAX=['mcBest','stBest','lastSet','pcTopN'],PM_OWN=new Set([...PM_CNT,...PM_MAX,'xp','dz','badges','skins','badgeT','pcTop','bookEver','seenNews','days','leaves','dex']);
+function pmAdd(L,B,R,k){const v=R[k];if(typeof v==='number'){const b=+B[k]||0;if(v>b){L[k]=(+L[k]||0)+v-b;B[k]=v}}else if(v&&typeof v==='object'&&!Array.isArray(v)){if(!L[k]||typeof L[k]!=='object')L[k]={};if(!B[k]||typeof B[k]!=='object')B[k]={};for(const j of Object.keys(v))pmAdd(L[k],B[k],v,j)}}
+function mergeProf(r,idle){const P=prof,B=pBase;
+  /* 每日累計 */B.days=B.days||{};for(const[d,v]of Object.entries(r.days||{})){if(!v||typeof v!=='object')continue;const l=P.days[d],b=B.days[d]=B.days[d]||{};for(const f of PM_DAY)if(l)pmAdd(l,b,v,f);else if((v[f]||0)>(b[f]||0))b[f]=v[f]}
+  mergeRemoteDays(r.days);mergeDex(r.dex);
+  if(Array.isArray(r.leaves))for(const L of r.leaves)if(L&&L.id&&!(P.leaves||[]).some(x=>x.id===L.id))(P.leaves=P.leaves||[]).push(L);
+  for(const k of PM_CNT)if(r[k]!=null)pmAdd(P,B,r,k);
+  /* 經驗值：加上另一台的增減；兩台對同一段時間都扣過分時，退回重複扣的 */
+  {let dx=(+r.xp||0)-(+B.xp||0);const R=r.dz,L=P.dz,b=B.dz||{};
+    if(R&&R.a){if(!L||!L.a||!b.a)P.dz=pCopy(R);else if(L.a===R.a){const bh=b.h||0,bm=b.m||{},Lm=L.m=L.m||{},Rm=R.m||{};dx+=Math.max(0,Math.min((L.h||0)-bh,(R.h||0)-bh));for(const d in Rm)if(Lm[d]&&!bm[d])dx+=DZ_D;L.h=Math.max(L.h||0,R.h||0);Object.assign(Lm,Rm)}
+      B.dz={a:R.a,h:b.a===R.a?Math.max(b.h||0,R.h||0):R.h||0,m:Object.assign({},b.a===R.a?b.m:{},R.m)}}
+    P.xp=Math.max(0,(+P.xp||0)+dx);B.xp=+r.xp||0}
+  for(const k of PM_MAX)if((r[k]||0)>(P[k]||0))P[k]=r[k];
+  if((r.pcTop||'')>(P.pcTop||''))P.pcTop=r.pcTop;if(r.bookEver)P.bookEver=true;
+  for(const g of['badges','skins'])if(r[g]){P[g]=P[g]||{};for(const[k,v]of Object.entries(r[g]))if(!P[g][k]||v<P[g][k])P[g][k]=v}
+  if(r.badgeT){P.badgeT=P.badgeT||{};for(const[k,v]of Object.entries(r.badgeT))if(v>(P.badgeT[k]??-1))P.badgeT[k]=v}
+  if(Array.isArray(r.seenNews))P.seenNews=[...new Set([...(P.seenNews||[]),...r.seenNews])];
+  /* 其他設定：這台沒改過就採用雲端的 */
+  for(const k of Object.keys(r))if(!PM_OWN.has(k)){if(idle||JSON.stringify(P[k])===JSON.stringify(B[k]))P[k]=r[k];B[k]=pCopy({v:r[k]}).v}}
+function adoptRemote(r){mergeProf(r,!quiz&&!dirty)}
+const _saveProf=saver(async()=>{if(profRef){try{const g=await profRef.get();if(g.exists){const r=dc(g.data());srvDays=Object.keys(r.days||{}).length;mergeProf(r,false)}}catch(e){console.warn('merge',e)}
+  const W=pCopy(prof),pb=pBase;pBase=pCopy(W);try{await profRef.set(W)}catch(e){pBase=pb;throw e}profExists=true;dirty=false;lastSaveAt=new Date().toLocaleTimeString('zh-TW',{hour12:false});const e=boardEntry();if(e.xp!==boardXP||e.dn!==boardDN||e.av!==boardAV||e.sig!==boardSG||e.bd+e.bc!==boardBD){boardXP=e.xp;boardDN=e.dn;boardAV=e.av;boardSG=e.sig;boardBD=e.bd+e.bc;try{await db.doc('board/'+uid).set(e)}catch(er){console.warn('board',er&&er.code)}}}else try{localStorage.setItem('tq-prof',JSON.stringify(prof))}catch{}});
 const saveProf=()=>{dirty=true;return _saveProf()};
 let srsExists=false,profExists=false,srvOK=false,migrated=0;
 const saveSrs=saver(async()=>{if(srsRef){try{const g=await srsRef.get();if(g.exists){const rm=dc(g.data()).m||{};for(const[k,v]of Object.entries(rm)){const l=srs[k];if(!l||(v&&(v.a||0)>(l.a||0)))srs[k]=v}}}catch{}await srsRef.set({m:JSON.parse(JSON.stringify(srs))});srsExists=true}else try{localStorage.setItem('tq-srs',JSON.stringify(srs))}catch{}});
@@ -886,7 +908,7 @@ async function initStore(){
       let got=0;const t=setTimeout(()=>{note('雲端紀錄暫時連不上，先顯示這台裝置上的資料。');res()},10000);
       const done=()=>{if(++got===2){clearTimeout(t);res()}};
       let f1=true,f2=true;srvOK=false;
-      profRef.onSnapshot(s=>{if(s.exists)profExists=true;if(s.metadata.hasPendingWrites)return;if(s.exists){const r=dc(s.data());if(f1&&!prof)prof=Object.assign(blankProf(),r);else{if(!prof)prof=blankProf();adoptRemote(r)}srvDays=Object.keys(r.days||{}).length}if(f1&&!s.metadata.fromCache){srvOK=true;f1=false;done()}else if(!quiz&&view!=='load')render()},e=>{if(f1){f1=false;done()}});
+      profRef.onSnapshot(s=>{if(s.exists)profExists=true;if(s.metadata.hasPendingWrites)return;if(s.exists){const r=dc(s.data());if(f1&&!prof){prof=Object.assign(blankProf(),r);pBase=pCopy(r)}else{if(!prof)prof=blankProf();adoptRemote(r)}srvDays=Object.keys(r.days||{}).length}if(f1&&!s.metadata.fromCache){srvOK=true;f1=false;done()}else if(!quiz&&view!=='load')render()},e=>{if(f1){f1=false;done()}});
       srsRef.onSnapshot(s=>{if(s.exists)srsExists=true;if(s.metadata.hasPendingWrites)return;if(s.exists&&!quiz&&(f2||!s.metadata.fromCache))srs=Object.assign({},dc(s.data()).m||{});if(f2&&!s.metadata.fromCache){f2=false;done()}else if(!quiz&&view!=='load')render()},e=>{if(f2){f2=false;done()}});
     });
     try{const cs=await customCol.get();CUSTOM=cs.docs.flatMap(d=>(dc(d.data()).items||[]))}catch{}
@@ -1741,6 +1763,8 @@ const NSK=['academy','jinbang','wuyue','sanjian','angel','alitrain','mingyue'];
 
 /* 版本更新快報：CHANGELOG 新的放最前面；kind:'feat' 功能更新、'fix' 修正與調整 */
 const CHANGELOG=[
+ {v:'2026-12-25.06',d:'12/25',kind:'fix',t:'🔧 功能修正',
+  items:['一次遇見好幾種動植物時，現在會一種一種依序登場','修正兩台裝置同時使用時，經驗值與紀錄沒有完整同步的問題','版本更新紀錄的每一則都會顯示版本號']},
  {v:'2026-12-25.05',d:'12/25',kind:'feat',t:'🐾 動植物登場囉！',
   items:['遇見新的動植物時，牠們會親自登場：有的從遠方跑來，有的從天上飛下來，植物會從剪影慢慢長成實體','圖鑑卡新增「重看登場」，以前收集到的動植物也能看','爬山夥伴選好之後會一直陪著你，直到你換下一位'],
   cta:'打開圖鑑，點一張你最喜歡的動植物，按「重看登場」看看牠是怎麼來到你身邊的吧！說不定還有會先留下腳印的神秘朋友…… 👣',go:'dex',goT:'去圖鑑看看'},
@@ -1768,7 +1792,7 @@ const CHANGELOG=[
 const verCmp=(a,b)=>String(a).localeCompare(String(b),undefined,{numeric:true});
 const newsOut=e=>!e.at||Date.now()>=Date.parse(e.at);
 function newsHtml(list){return list.map(e=>`<div style="margin-top:14px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card)">
-  <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b style="font-size:16px">${esc(e.t)}</b><span class="small mute">${esc(e.d)}・${e.kind==='feat'?'新功能':'修正與調整'}</span></div>
+  <b style="font-size:16px;display:block">${esc(e.t)}</b><div class="small mute" style="margin-top:2px">版本 ${esc(e.v)}・${e.kind==='feat'?'新功能':'修正與調整'}</div>
   <ul style="margin:8px 0 0;padding-left:1.2em;line-height:1.65" class="small">${e.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
   ${e.cta?`<div class="small" style="margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--greenbg);color:var(--green);line-height:1.6">${esc(e.cta)}</div>`:''}</div>`).join('')}
 function showNews(list,title){const sh=$('#sheet');sh.className='sheet on';const g=list.find(e=>e.go);
@@ -1951,32 +1975,33 @@ function enSvg(id,still){
   if(r4&&!still)g+=`<g class="en-black"><rect width="390" height="844" fill="#05080c"/>${[...Array(7)].map((_,i)=>{const x=330-i*24,y=300+i*32,s=.5+i*.11;return`<g class="en-foot" style="--e:${250+i*190}ms" transform="translate(${x} ${y}) rotate(${215+(i%2?9:-9)}) scale(${s})">${k==='plant'?'<circle r="7" fill="#ffe08a"/>':k==='soar'||SPB[id][7]==='bird'?'<path d="M0 12V-12M0 0L-10-10M0 0L10-10" stroke="#ffe08a" stroke-width="4" stroke-linecap="round" fill="none"/>':'<ellipse cy="5" rx="9" ry="7.5" fill="#ffe08a"/><circle cx="-9" cy="-6" r="3.4" fill="#ffe08a"/><circle cx="-3" cy="-10" r="3.6" fill="#ffe08a"/><circle cx="4" cy="-10" r="3.6" fill="#ffe08a"/><circle cx="10" cy="-5" r="3.4" fill="#ffe08a"/>'}</g>`}).join('')}</g><rect class="en-flash" width="390" height="844" fill="#ffe7a0"/>`;
   return{svg:`<svg id="en-svg" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${g}</svg>`,A,e0,lift,k}}
 const nmix=(a,b,t)=>{const h=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)),A=h(a),B=h(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')};
-/* ids：這次得到的全部；最稀有的一種完整登場，其餘排成小卡 */
-function spShow(ids,{replay=false,done=null}={}){ids=[...new Set(ids)].filter(i=>SPB[i]);if(!ids.length){if(done)done();return}
-  const id=ids.reduce((a,b)=>SPB[b][2]>SPB[a][2]?b:a),rest=ids.filter(x=>x!==id),s=SPB[id],pl=isPlant(id),fish=s[7]==='fish',old=$('#en-ov');if(old)old.remove();
+/* ids：這次得到的全部，依稀有度由低到高一種一種完整登場，最稀有的壓軸 */
+function spShow(ids,o={}){ids=[...new Set(ids)].filter(i=>SPB[i]).sort((a,b)=>SPB[a][2]-SPB[b][2]);if(!ids.length){if(o.done)o.done();return}spOne(ids,0,o)}
+function spOne(ids,at,o){const{replay=false,done=null}=o,left=ids.length-1-at;
+  const id=ids[at],s=SPB[id],pl=isPlant(id),fish=s[7]==='fish',old=$('#en-ov');if(old)old.remove();
   const ov=document.createElement('div');ov.id='en-ov';ov.setAttribute('role','dialog');ov.setAttribute('aria-label','新的圖鑑：'+s[1]);
   let still=false;try{still=matchMedia('(prefers-reduced-motion:reduce)').matches}catch{}
   const quote=q=>{if(q.length<=13)return[q];let c=-1;for(const m of q.matchAll(/[，；。]/g))if(m.index<q.length-1&&(c<0||Math.abs(m.index+1-q.length/2)<Math.abs(c-q.length/2)))c=m.index+1;if(c<5)c=Math.ceil(q.length/2);return[q.slice(0,c),q.slice(c)]};
   const draw=()=>{const E=enSvg(id,still),q=quote(s[4]);
     const act=pl?(fish?'':gdArr().includes(id)?'':'<button class="btn" id="en-act">種進花園</button>'):palId()===id?'':'<button class="btn" id="en-act">設為爬山夥伴</button>';
     ov.innerHTML=`<div class="en-in${still?' en-still':''}" style="--a:${E.A}ms">${E.svg}<div class="en-hint" style="--e:${E.e0}ms">${s[2]===4?'傳說的足跡……':EN_HINT[E.k]}</div>
-     <div class="en-panel"><div class="en-tag en-r${s[2]}">${replay?'圖鑑':'新的圖鑑'}・${EN_RAR[s[2]]} ${STAR(s[2])}</div><h3 class="disp">${esc(s[1])}</h3><div class="small mute">${esc(s[3])}</div>
-     ${rest.length?`<div class="en-rest"><span class="small mute">這次還遇見</span><div>${rest.map(x=>`<figure>${spArt(x,46)}<figcaption>${esc(SPB[x][1])}</figcaption></figure>`).join('')}</div></div>`:''}
-     <div class="en-btns">${act}${replay?'<button class="btn ghost" id="en-again">再看一次</button>':'<button class="btn ghost" id="en-dex">看圖鑑</button>'}<button class="btn ghost" id="en-ok">${replay?'關閉':'收下'}</button></div></div></div>`;
+     <div class="en-panel"><div class="en-tag en-r${s[2]}">${replay?'圖鑑':'新的圖鑑'}・${EN_RAR[s[2]]} ${STAR(s[2])}${ids.length>1?`・第 ${at+1} / ${ids.length} 種`:''}</div><h3 class="disp">${esc(s[1])}</h3><div class="small mute">${esc(s[3])}</div>
+     <div class="en-btns">${act}${replay?'<button class="btn ghost" id="en-again">再看一次</button>':left?'':'<button class="btn ghost" id="en-dex">看圖鑑</button>'}<button class="btn ghost" id="en-ok">${replay?'關閉':left?'下一種':'收下'}</button></div>${left>1?`<button class="en-all" id="en-all">全部收下，略過其餘 ${left} 種</button>`:''}</div></div>`;
     /* 依圖案大小縮放，並把台詞放在主角上方 */
     const st=ov.querySelector('.en-star'),b=st.getBBox(),sc=Math.min(190/b.width,(s[7]==='plant'?165:135)/b.height,6.2);st.setAttribute('transform',`scale(${sc.toFixed(2)})`);
     const top=506-E.lift+b.y*sc-26,w=Math.max(...q.map(x=>x.length))*15.5+30,h=q.length*22+16,y=Math.max(150,top-h);
     ov.querySelector('#en-svg').insertAdjacentHTML('beforeend',`<g class="en-say"><path d="M${195-w/2+14} ${y}h${w-28}q14 0 14 14v${h-28}q0 14 -14 14H203l-8 11-8-11H${195-w/2+14}q-14 0-14-14v-${h-28}q0-14 14-14z" fill="#fbfaf5"/>${q.map((x,i)=>`<text x="195" y="${y+23+i*22}" font-size="15.5" text-anchor="middle" fill="#22302b" style="font-family:'Noto Sans TC',sans-serif">${esc(x)}</text>`).join('')}</g>`);
-    /* 小螢幕或小卡較多時，把畫面往上推，避免面板蓋住主角 */
+    /* 小螢幕時，把畫面往上推，避免面板蓋住主角 */
     {const p=ov.querySelector('.en-panel'),v=ov.querySelector('#en-svg'),H=ov.clientHeight,W=ov.querySelector('.en-in').clientWidth,z=Math.max(W/390,H/844),foot=H/2+(522-422)*z,up=foot-(H-p.offsetHeight);if(up>0)v.style.setProperty('--up',-Math.round(up)+'px')}
     const t0=performance.now();
     ov.querySelector('.en-in').onclick=e=>{if(e.target.closest('button')||still)return;if(performance.now()-t0<E.A+500){still=true;draw()}};
-    $('#en-ok').onclick=()=>close();
+    $('#en-ok').onclick=()=>{if(left){ov.remove();spOne(ids,at+1,o)}else close()};
+    const al=$('#en-all');if(al)al.onclick=()=>close();
     const d=$('#en-dex');if(d)d.onclick=()=>{close(true);go('dex');setTimeout(()=>openSp(id),120)};
     const ag=$('#en-again');if(ag)ag.onclick=()=>{try{still=matchMedia('(prefers-reduced-motion:reduce)').matches}catch{still=false}draw()};
     const ac=$('#en-act');if(ac)ac.onclick=()=>{if(pl){gdPlant(id);if(gdArr().includes(id)){ac.textContent='已種進花園 ✓';ac.disabled=true}}else{setPal(id);ac.textContent='已設為爬山夥伴 ✓';ac.disabled=true}}};
   const close=skip=>{ov.classList.remove('on');setTimeout(()=>{ov.remove();if(done)done(skip)},250)};
-  document.body.appendChild(ov);draw();requestAnimationFrame(()=>ov.classList.add('on'))}
+  if(at)ov.classList.add('on');document.body.appendChild(ov);draw();requestAnimationFrame(()=>ov.classList.add('on'))}
 /* 小插圖：原點在地面中央 */
 function sprite(id){
  switch(id){
@@ -2925,7 +2950,7 @@ new MutationObserver(()=>{if(view==='home')renderHome()}).observe(document.docum
   initDesktop();
   initRemindCaps();
   if(db){const mref=db.doc('meta/app');mref.onSnapshot(m=>{const v=m.exists&&m.data().ver,cmp=v?String(v).localeCompare(APP_VER,undefined,{numeric:true}):-1;if(cmp>0)note('這個畫面是舊版本，請重新整理頁面，以免紀錄被舊版覆蓋。');else if(cmp<0)mref.set({ver:APP_VER}).catch(()=>{})},()=>{})}
-  if(fixDateKeys()){if(profRef){profRef.set(JSON.parse(JSON.stringify(prof))).catch(()=>{});srsRef.set({m:srs}).catch(()=>{})}else{saveProf();saveSrs()}}
+  if(fixDateKeys()){if(profRef){pBase=pCopy(prof);profRef.set(JSON.parse(JSON.stringify(prof))).catch(()=>{});srsRef.set({m:srs}).catch(()=>{})}else{saveProf();saveSrs()}}
   const lost=applyDecay();
   try{dexInit()}catch(e){console.warn('dex',e)}
   try{const nb=Object.keys(prof.badges||{}).length;{const MV={s7:'streakT',s30:'streakT',s100:'streakT',q100:'qT',q500:'qT',q1000:'qT',note10:'noteT',note50:'noteT'};if(MV[prof.showBadge])prof.showBadge=MV[prof.showBadge]}if(prof.badges.top3&&!(prof.badgeT&&prof.badgeT.top3>=0)){delete prof.badges.top3;if(prof.showBadge==='top3')prof.showBadge=null;saveProf()}badgeCheck();if(Object.keys(prof.badges||{}).length!==nb)saveProf()}catch(e){console.warn('badge',e)}repCheck();topLoad();
