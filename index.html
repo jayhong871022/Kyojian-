@@ -697,7 +697,7 @@ body.inquiz nav.tabs{display:none}
 {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const APP_VER='2026-12-25.06';
+const APP_VER='2026-12-25.07';
 const dc=x=>x==null?x:JSON.parse(JSON.stringify(x));
 const SUBJ={E:'教育理念與實務',D:'青少年發展與輔導',C:'課程教學與評量',L:'國語文能力測驗',T:'進階挑戰・教甄題'};
 const SHORT={E:'教育理念',D:'青少年發展',C:'課程教學',L:'國語文',T:'教甄'};
@@ -1763,6 +1763,8 @@ const NSK=['academy','jinbang','wuyue','sanjian','angel','alitrain','mingyue'];
 
 /* 版本更新快報：CHANGELOG 新的放最前面；kind:'feat' 功能更新、'fix' 修正與調整 */
 const CHANGELOG=[
+ {v:'2026-12-25.07',d:'12/25',kind:'fix',t:'🔧 功能修正',
+  items:['修正與調整類的更新不再跳出快報，只列在版本更新紀錄']},
  {v:'2026-12-25.06',d:'12/25',kind:'fix',t:'🔧 功能修正',
   items:['一次遇見好幾種動植物時，現在會一種一種依序登場','修正兩台裝置同時使用時，經驗值與紀錄沒有完整同步的問題','版本更新紀錄的每一則都會顯示版本號']},
  {v:'2026-12-25.05',d:'12/25',kind:'feat',t:'🐾 動植物登場囉！',
@@ -1805,7 +1807,7 @@ function whatsNew(tries=0){if(quiz)return;const sh=$('#sheet');if(sh.classList.c
   if(!Array.isArray(seen)){const sv=prof.seenVer;seen=sv?out.filter(e=>verCmp(e.v,sv)<=0).map(e=>e.v):(!Object.keys(prof.days||{}).length?out.map(e=>e.v):out.slice(1).map(e=>e.v))}
   const miss=out.filter(e=>!seen.includes(e.v));prof.seenNews=[...new Set([...seen,...out.map(e=>e.v)])];prof.seenVer=APP_VER;
   if(!miss.length){saveProf();return}saveProf();
-  const fx=miss.filter(e=>e.kind!=='feat').slice(0,2),list=miss.filter(e=>e.kind==='feat'||fx.includes(e));if(!list.length)return;
+  /* 修正與調整不跳快報，只列在版本更新紀錄 */const list=miss.filter(e=>e.kind==='feat');if(!list.length)return;
   showNews(list,'📮 版本更新快報')}
 /* 植物花園 */
 const GD_H={stonecrop:18.6,hemlock:31,rhodo:14.8,maple:21.6,fir:30,lily:23,sakura:23.8,edelweiss:21.2,sassafras:25,quillwort:19,silvergrass:27.1,plum:28.8,rapeseed:22.4,kapok:29,tungflower:28,goldshower:19.4,flametree:26.9,cypress:38.6,juniper:26.5,orchid:18};
