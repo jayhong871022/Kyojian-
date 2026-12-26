@@ -183,6 +183,21 @@ button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-vis
 .pc-btns{display:grid;gap:8px;margin-top:16px}
 @keyframes pcIn{to{opacity:1}}
 .pcrow{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,auto);grid-auto-columns:200px;gap:10px;overflow-x:auto;padding:6px 2px 8px;margin-top:6px}
+#sc-tip{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));z-index:60;transform:translateX(-50%);display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100vw - 24px);padding:8px 12px 8px 16px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);box-shadow:0 6px 20px rgba(0,0,0,.16);font:inherit;text-align:left;cursor:pointer;animation:sctIn .4s cubic-bezier(.2,.9,.3,1.15) both}
+#sc-tip.out{opacity:0;transform:translate(-50%,-24px);transition:.3s ease-in;animation:none}
+@keyframes sctIn{from{opacity:0;transform:translate(-50%,-70px)}to{opacity:1;transform:translate(-50%,0)}}
+.sct-t{min-width:0;line-height:1.35}.sct-t b{display:block;font-size:14px;font-weight:500}.sct-t i{display:block;font-style:normal;font-size:12px;color:var(--mute);white-space:nowrap}
+.sct-r{display:flex;align-items:center;gap:6px;flex:none}.sct-i{position:relative;width:40px;height:40px;flex:none;animation:sctPop .4s calc(var(--d) + .3s) ease-out both}
+.sct-a{position:absolute;inset:4px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;background:light-dark(#e4e2d9,#33393a)}.sct-a svg{flex:none}
+.sct-g{position:absolute;inset:0;width:40px;height:40px;fill:none;stroke-width:3.4}.sct-g circle{stroke:var(--line)}.sct-g .p{stroke:var(--green);stroke-linecap:round;stroke-dashoffset:var(--b);animation:sctRing .7s var(--d) ease-out both}.sct-i.un .p{stroke:#e0a020}
+@keyframes sctRing{from{stroke-dashoffset:var(--a)}to{stroke-dashoffset:var(--b)}}@keyframes sctPop{0%,100%{transform:scale(1)}45%{transform:scale(1.13)}}
+.sct-i em{position:absolute;right:-3px;top:-5px;font-style:normal;font-size:11px;font-weight:700;line-height:1;padding:2px 4px;border-radius:8px;background:var(--green);color:var(--card);animation:sctUp .45s calc(var(--d) + .25s) cubic-bezier(.2,.9,.3,1.3) both}.sct-i.un em{background:#a86c10;color:#fff}
+@keyframes sctUp{from{opacity:0;transform:translateY(9px) scale(.6)}to{opacity:1;transform:none}}.sct-a{perspective:120px}.sct-p,.sct-s{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}.sct-s{margin:auto}.k-sc .sct-p{animation:sctFlip .4s calc(var(--d) + .85s) ease-out both}.k-sc .sct-s{animation:sctHide .22s calc(var(--d) + .7s) ease-in both}
+@keyframes sctFlip{from{opacity:0;transform:rotateY(90deg)}to{opacity:1;transform:none}}@keyframes sctHide{to{opacity:0;transform:rotateY(-90deg)}}
+.k-sc,.k-gold{animation-delay:calc(var(--d) + .9s)}.k-sc em,.k-gold em{right:50%;top:auto;bottom:-6px;translate:50% 0;font-size:10px;padding:2px 5px;white-space:nowrap;animation-delay:calc(var(--d) + 1s)}.k-gold em{background:#a86c10;color:#fff}.k-meet em{background:light-dark(#4a5a8a,#8fa4dc)}
+.sct-k{position:absolute;inset:-10px;width:60px;height:60px;fill:#f0b428;pointer-events:none;animation:sctSpk .8s calc(var(--d) + .95s) ease-out both}@keyframes sctSpk{0%{opacity:0;transform:scale(.6) rotate(-12deg)}45%{opacity:1}100%{opacity:0;transform:scale(1.1) rotate(8deg)}}
+.sct-m{white-space:nowrap;font-size:12px;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){#sc-tip,#sc-tip *{animation:none!important}.k-sc .sct-s,.sct-k{display:none}}
 .pcthumb{background:none;border:0;padding:0;text-align:left;cursor:pointer;font:inherit;color:inherit}
 .pcthumb svg{border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
 .pcthumb span{display:block;font-size:12px;margin-top:4px;color:var(--mute)}
@@ -698,7 +713,7 @@ body.inquiz nav.tabs{display:none}
 {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const APP_VER='2026-12-26.03';
+const APP_VER='2026-12-26.04';
 const dc=x=>x==null?x:JSON.parse(JSON.stringify(x));
 const SUBJ={E:'教育理念與實務',D:'青少年發展與輔導',C:'課程教學與評量',L:'國語文能力測驗',T:'進階挑戰・教甄題'};
 const SHORT={E:'教育理念',D:'青少年發展',C:'課程教學',L:'國語文',T:'教甄'};
@@ -1355,9 +1370,10 @@ function finishQuiz(){
   ${dexResult(quiz.dexEv)}
   <button class="btn" id="r-home" style="width:100%;margin-top:24px">回到首頁</button>
   <button class="btn ghost" id="r-again" style="width:100%;margin-top:12px">再刷一組</button>`;
-  const k=quiz.kind,wasMk=!!mk,enN=(quiz.dexEv||[]).filter(e=>e.k==='sp').map(e=>e.id);quiz=null;document.body.classList.remove('inquiz');show('result');
+  const k=quiz.kind,wasMk=!!mk,enN=(quiz.dexEv||[]).filter(e=>e.k==='sp').map(e=>e.id),scL=schGain(quiz.schSt,quiz.dexEv);quiz=null;document.body.classList.remove('inquiz');show('result');
   {const pid=palId();scene($('#r-svg'),{p:palette(),t:.93,flag:true,seed:2,tall:true,skin:skinOn(),pal:pid&&palActive(pid)?pid:null})}
   bindDexResult();if(enN.length||pcG.length)setTimeout(()=>spShow(enN,{done:()=>pcShowGet(pcG)}),enN.length?500:700);
+  if(scL.length)setTimeout(()=>schToast(scL),1000);
   $('#r-home').onclick=()=>go('home');
   $('#r-again').onclick=()=>wasMk?go('leave'):k==='review'?startReview():k.startsWith('sch|')?(go('dex'),setTimeout(()=>openSch(k.slice(4)),50)):startMenu(k);
   if(wasMk)$('#r-again').textContent='回到請假頁';
@@ -1566,13 +1582,24 @@ function unlockSp(id,silent){const d=DX();if(d.u[id])return false;d.u[id]=today(
 function schHit(q,ok){
   const ids=schIndex().map[q.id];if(!ids)return;const d=DX();
   for(const id of ids){
+    if(quiz){const Q=quiz.schSt=quiz.schSt||{};if(!Q[id])Q[id]={n:d.n[id]||0,run:d.run[id]||0}}
     if(ok){const was=d.n[id]||0;d.n[id]=was+1;d.run[id]=(d.run[id]||0)+1;
       if(was===0)dexEv({k:'meet',id});
       if(was<schNeed(id)&&d.n[id]>=schNeed(id)){d.u['s:'+id]=today();dexEv({k:'sc',id})}
-      else if(was>0&&d.n[id]<schNeed(id)&&quiz){(quiz.schProg=quiz.schProg||new Set()).add(id)}
       if(d.u['s:'+id]&&!d.g[id]&&d.run[id]>=5){d.g[id]=today();dexEv({k:'gold',id})}}
     else d.run[id]=0}
 }
+/* 結算後的學者進度小提醒：未解鎖看答對數，已解鎖看金框連對數；剛解鎖、剛升金框、剛遇見的排最前面 */
+function schGain(Q,ev){if(!Q)return[];const d=DX(),K={};for(const e of ev||[])if(['meet','sc','gold'].includes(e.k)&&K[e.id]!=='sc')K[e.id]=e.k==='meet'&&K[e.id]?K[e.id]:e.k;const L=[],W={sc:0,gold:1,meet:2};
+  for(const[id,o]of Object.entries(Q)){if(!SCB[id])continue;const k=K[id]||'';if(!k&&d.g[id])continue;const gr=k==='gold'||(!k&&!!d.u['s:'+id]),m=gr?5:schNeed(id),a=Math.min(m,gr?o.run:o.n),b=Math.min(m,gr?d.run[id]||0:d.n[id]||0);if(b>a||k)L.push({id,k,un:gr,a,b,m,left:m-b})}
+  return L.sort((x,y)=>(W[x.k]??3)-(W[y.k]??3)||x.left-y.left||y.b/y.m-x.b/x.m)}
+function schToast(L){if(!L.length||$('#v-result').hidden)return;if(document.querySelector('#en-ov,#pc-ov')){setTimeout(()=>schToast(L),500);return}
+  $('#sc-tip')?.remove();const S=L.slice(0,innerWidth<360?3:4),R=2*Math.PI*19,f=L[0],el=document.createElement('button');el.id='sc-tip';el.type='button';el.setAttribute('role','status');
+  const nm=k=>L.filter(x=>x.k===k),one=(k,t1,t2)=>nm(k).length===1?t1(esc(SCB[nm(k)[0].id][1])):t2(nm(k).length);
+  const tx=nm('sc').length?one('sc',n=>`解鎖了${n}！`,n=>`解鎖了 ${n} 位學者！`):nm('gold').length?one('gold',n=>`${n}升級金框！`,n=>`${n} 位學者升級金框！`):nm('meet').length?one('meet',()=>'遇見一位新學者',n=>`遇見 ${n} 位新學者`):f.left<=3?(f.un?`${esc(SCB[f.id][1])}再連對 ${f.left} 題升金框`:`再答對 ${f.left} 題解鎖一位`):`${L.length} 位學者更靠近了`;
+  el.innerHTML=`<span class="sct-t"><b>學者進度</b><i>${tx}</i></span><span class="sct-r">${S.map((g,i)=>`<span class="sct-i${g.un?' un':''}${g.k?' k-'+g.k:''}" style="--d:${(.45+i*.16).toFixed(2)}s;--a:${(R*(1-g.a/g.m)).toFixed(1)};--b:${(R*(1-g.b/g.m)).toFixed(1)}"><svg viewBox="0 0 44 44" class="sct-g"><circle cx="22" cy="22" r="19"/><circle cx="22" cy="22" r="19" class="p" stroke-dasharray="${R.toFixed(1)}" transform="rotate(-90 22 22)"/></svg><span class="sct-a">${g.un||g.k==='sc'?`<span class="sct-p">${schArt(g.id,g.k==='gold'?1:0,34).replace('width="100%"','width="54"')}</span>`:''}${g.un?'':'<svg class="sct-s" viewBox="-20 -28 40 40" width="34" height="34"><circle cx="0" cy="-12" r="7" fill="#888780"/><path d="M-14 12Q0-10 14 12z" fill="#888780"/></svg>'}</span>${g.k==='sc'||g.k==='gold'?'<svg class="sct-k" viewBox="-30 -30 60 60">'+[20,95,150,215,300].map((t,z)=>`<path d="M0-${z%2?4:5.5}Q0 0 ${z%2?4:5.5} 0 0 0 0 ${z%2?4:5.5} 0 0-${z%2?4:5.5} 0 0 0 0-${z%2?4:5.5}Z" transform="translate(${(Math.cos(t*Math.PI/180)*25).toFixed(1)} ${(Math.sin(t*Math.PI/180)*25).toFixed(1)})"/>`).join('')+'</svg>':''}<em>${{sc:'解鎖',gold:'金框',meet:'新'}[g.k]||'+'+(g.b-g.a)}</em></span>`).join('')}${L.length>S.length?`<span class="sct-m">+${L.length-S.length} 位</span>`:''}</span>`;
+  document.body.appendChild(el);const off=()=>{el.classList.add('out');setTimeout(()=>el.remove(),320)};const tm=setTimeout(off,f.k==='sc'||f.k==='gold'?5000:4200);
+  el.onclick=()=>{clearTimeout(tm);el.remove();go('dex');setTimeout(()=>{const x=$('#dx-sc');if(x)x.scrollIntoView({behavior:'smooth',block:'center'})},120)}}
 const schBook=id=>[...inBook(),...inBookT()].some(([qid])=>(schIndex().map[qid]||[]).includes(id));
 function mergeDex(r){if(!r||typeof r!=='object')return;const d=DX();for(const[k,v]of Object.entries(r.u||{}))if(!d.u[k]||v<d.u[k])d.u[k]=v;for(const[k,v]of Object.entries(r.n||{}))if((v||0)>(d.n[k]||0))d.n[k]=v;for(const[k,v]of Object.entries(r.g||{}))if(!d.g[k])d.g[k]=v;if(r.si){d.si=d.si||{};Object.assign(d.si,r.si)}for(const k of['sl','ff','tp','dp','cl','ev','tzf','tks'])if(r[k]){d[k]=d[k]||{};Object.assign(d[k],r[k])}if(r.pc){d.pc=d.pc||{};for(const[k,v]of Object.entries(r.pc)){const A=d.pc[k]||[],B=v||[],cnt=x=>{const m={};x.forEach(z=>m[z]=(m[z]||0)+1);return m},a=cnt(A),b=cnt(B),out=[];for(const z of new Set([...A,...B]))for(let i=0;i<Math.max(a[z]||0,b[z]||0);i++)out.push(z);d.pc[k]=out.sort()}}if((r.tpBest||0)>(d.tpBest||0))d.tpBest=r.tpBest;if(r.lg){d.lg=d.lg||{};for(const[k,v]of Object.entries(r.lg))if((v||0)>(d.lg[k]||0))d.lg[k]=v}if(r.lgs){d.lgs=d.lgs||{};Object.assign(d.lgs,r.lgs)}if(r.xl){const m=new Map((d.xl||[]).map(e=>[e.t+e.k,e]));for(const e of r.xl)m.set(e.t+e.k,e);d.xl=[...m.values()].sort((a,b)=>a.t-b.t).slice(-200)}if(r.sc){d.sc=d.sc||{};for(const[k,v]of Object.entries(r.sc))if((v||0)>(d.sc[k]||0))d.sc[k]=v}}
 function schRetro(){const d=DX();d.si=d.si||{};if(d.init&&!d.si.piaget)SCH.slice(0,15).forEach(s=>d.si[s[0]]=1);
@@ -1795,6 +1822,8 @@ const NSK=['academy','jinbang','wuyue','sanjian','angel','alitrain','mingyue'];
 
 /* 版本更新快報：CHANGELOG 新的放最前面；kind:'feat' 功能更新、'fix' 修正與調整 */
 const CHANGELOG=[
+ {v:'2026-12-26.04',d:'12/26',kind:'fix',t:'🔧 學者進度小提醒',
+  items:['刷完一組題，遇見、解鎖學者或進度增加時，上方會出現小提醒']},
  {v:'2026-12-26.03',d:'12/26',kind:'fix',t:'🎨 學者卡換上新圖案',
   items:['74 位學者都有自己的代表圖案，並用底色區分六個領域']},
  {v:'2026-12-26.02',d:'12/26',kind:'feat',t:'📚 新增 21 位學者',
