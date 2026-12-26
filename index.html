@@ -713,7 +713,7 @@ body.inquiz nav.tabs{display:none}
 {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const APP_VER='2026-12-26.06';
+const APP_VER='2026-12-26.07';
 const dc=x=>x==null?x:JSON.parse(JSON.stringify(x));
 const SUBJ={E:'教育理念與實務',D:'青少年發展與輔導',C:'課程教學與評量',L:'國語文能力測驗',T:'進階挑戰・教甄題'};
 const SHORT={E:'教育理念',D:'青少年發展',C:'課程教學',L:'國語文',T:'教甄'};
@@ -954,6 +954,8 @@ const gem=(c,sz=18,on=true)=>`<svg width="${sz}" height="${sz}" viewBox="0 0 24 
 function xlog(k,v,txt,sub){if(!v)return;const D=DX();D.xl=(D.xl||[]).concat([{t:Date.now(),k,v,txt:String(txt).slice(0,60),sub:sub?String(sub).slice(0,80):''}]);const lim=tpe(addDays(today(),-2));D.xl=D.xl.filter(e=>e.t>=lim).slice(-200)}
 function addXP(n){prof.xp+=n;const t=today(),d=prof.days[t]=prof.days[t]||{n:0,c:0,en:0,es:0,sets:0};d.xp=(d.xp||0)+n}
 function streak(){const d=prof.days;let t=today();if(!(d[t]&&d[t].sets))t=addDays(t,-1);let n=0;for(let g=0;g<3000;g++){if(d[t]&&d[t].sets)n++;else if(!leaveCovers(t))break;t=addDays(t,-1)}return n}
+/* 登山 7 天一輪：0 起點、1–7 天，第 7 天登頂，隔天回到起點 */
+function climbN(){const n=streak(),d=prof.days[today()];return d&&d.sets?(n-1)%7+1:n%7}
 const inBook=()=>Object.entries(srs).filter(([id,s])=>s.book&&BYID[id]&&!isT(BYID[id]));
 const dueOf=s=>s&&s.due&&s.due<=today();
 const pct=(c,n)=>n?Math.round(c/n*100):0;
@@ -1685,7 +1687,7 @@ function pcGive(id){const D=pcD(),t=today();D[id]=D[id]||[];const isNew=!D[id].l
 function pcPick(pool){const w=pool.map(id=>PCB[id][3]==='稀有'?1:PCB[id][3]==='限定'?.5:2.5),s=w.reduce((a,b)=>a+b,0);let r=Math.random()*s;for(let i=0;i<pool.length;i++){r-=w[i];if(r<=0)return pool[i]}return pool[pool.length-1]}
 function pcFest(){if(!pcFestOn())return null;const n=new Date(),m=n.getMonth(),d=n.getDate(),eve=m===11&&d===31;if(!eve&&!(m===0&&d===1&&n.getHours()<12))return null;
   const y=n.getFullYear()-(eve?0:1),got=pcD().elephant||[];if(got.includes(`${y}-12-31`)||got.includes(`${y+1}-01-01`))return null;return Object.assign(pcGive('elephant'),{fest:1})}
-function pcDrop(q){if(!pcOn())return null;const t=today(),wk=[...Array(7)].map((_,i)=>addDays(t,i-6)),doneN=wk.filter(dd=>prof.days[dd]&&prof.days[dd].sets).length;
+function pcDrop(q){if(!pcOn())return null;const t=today(),doneN=climbN();
   const last=prof.pcTop,topOK=doneN>=7&&(!last||last<=addDays(t,-7));
   const first=!pcOwned().length,comm=PC.filter(c=>c[3]==='普通').map(c=>c[0]),firstGift=()=>Object.assign(pcGive(comm[Math.floor(Math.random()*comm.length)]),{first:1});
   if(topOK){prof.pcTop=t;prof.pcTopN=(prof.pcTopN||0)+1;if(first)return Object.assign(firstGift(),{top:1});const D=pcD(),fourOK=pcHasAll(['xueshan','xiuguluan','nanhu','beidawu']);
@@ -1841,6 +1843,8 @@ const NSK=['academy','jinbang','wuyue','sanjian','angel','alitrain','mingyue'];
 
 /* 版本更新快報：CHANGELOG 新的放最前面；kind:'feat' 功能更新、'fix' 修正與調整 */
 const CHANGELOG=[
+ {v:'2026-12-26.07',d:'12/26',kind:'fix',t:'🔧 登山路線修正',
+  items:['登山改為 7 天一輪：連續刷題第 7 天登頂，隔天回到起點重新出發','修正登山者在起點時超出畫面的問題']},
  {v:'2026-12-26.06',d:'12/26',kind:'fix',t:'🔧 學者卡只計算選擇題',
   items:['學者卡的進度與解鎖門檻改為只計算選擇題，已解鎖的學者卡不受影響']},
  {v:'2026-12-26.05',d:'12/26',kind:'feat',t:'📚 新增 9 位學者',
@@ -1989,7 +1993,7 @@ function tzFinish(){const D=prof.days,t=today(),d=D[t],sl=slotNow();if(robinOK()
   award('tz1');if(quiz.qs.length>=10&&quiz.right===quiz.qs.length)z.perf=(z.perf||0)+1;
   if(sl===3||sl===4)unlockSp('laugh');
   if(Object.values(D).filter(v=>v&&v.ts).length>=10)unlockSp('hemlock');
-  if(d.sets>=2&&[...Array(7)].every((_,i)=>{const v=D[addDays(t,-i)];return v&&v.sets}))unlockSp('accentor');
+  if(d.sets>=2&&climbN()===7)unlockSp('accentor');
   if((sl===1||sl===2)&&ac>=.8&&LEGK.weasel.has())unlockSp('weasel')}
 function dexFinish(mk){
   skinCheck();sikaCheck();extraCheck();
@@ -2570,11 +2574,11 @@ function renderHome(){
   $('#h-streak').textContent=st;$('#b-streak').textContent=st;
   $('#h-title').textContent=L.name;$('#h-gem').innerHTML=gem(L.color);$('#h-xp').textContent=prof.xp+(L.next?' / '+L.next:'')+' XP ›';$('#h-bar').style.width=L.pct+'%';$('#h-bar').style.background=L.color;
   const names='一二三四五六日';
-  const wk=[...Array(7)].map((_,i)=>addDays(t,i-6)),doneN=wk.filter(dd=>prof.days[dd]&&prof.days[dd].sets).length;
+  const wk=[...Array(7)].map((_,i)=>addDays(t,i-6)),doneN=climbN();
   $('#b-today').textContent=d&&d.sets?`今天已完成 ${d.sets} 組・keep walking…`:st?`算到昨天・今天完成一組就變 ${st+1} 天`:WHISPER[dayIdx()%WHISPER.length];
   const pid=palId(),pon=pid&&palActive(pid);
   {const D=DX(),n=SCH.filter(x=>D.u['s:'+x[0]]).length+SP.filter(x=>D.u[x[0]]).length;
-   scene($('#h-svg'),{p:palette(),t:.08+.74*doneN/7,top:doneN>=7,mail:pcOn()?{n:!!prof.pcNew}:null,gdn:(prof.garden||[]).filter(id=>id&&SPB[id]),flag:!!(d&&d.sets),seed:1,skin:skinOn(),pal:pon?pid:null,sign:`${n} / ${SCH.length+SP.length}`,bubble:pid?(pon?`${SPB[pid][1]}陪你爬山中`:`${SPB[pid][1]}${SPB[pid][7]==='bird'?'回巢休息了':'躲起來了'}・${palNext(pid)} 再出來`):null})}
+   scene($('#h-svg'),{p:palette(),t:.19+.63*doneN/7,top:doneN>=7,mail:pcOn()?{n:!!prof.pcNew}:null,gdn:(prof.garden||[]).filter(id=>id&&SPB[id]),flag:!!(d&&d.sets),seed:1,skin:skinOn(),pal:pon?pid:null,sign:`${n} / ${SCH.length+SP.length}`,bubble:pid?(pon?`${SPB[pid][1]}陪你爬山中`:`${SPB[pid][1]}${SPB[pid][7]==='bird'?'回巢休息了':'躲起來了'}・${palNext(pid)} 再出來`):null})}
   {const D=DX(),n=SCH.filter(x=>D.u['s:'+x[0]]).length+SP.filter(x=>D.u[x[0]]).length,toDex=e=>{if(e.type==='keydown'&&e.key!=='Enter')return;e.stopPropagation();go('dex')};
    $$('#h-svg .dexsign,#h-svg .dexbub').forEach(x=>{x.onclick=x.onkeydown=toDex});$$('#h-svg .gdsign').forEach(x=>{x.onclick=x.onkeydown=e=>{if(e.type==='keydown'&&e.key!=='Enter')return;e.stopPropagation();go('garden')}});$$('#h-svg .pcmail').forEach(x=>{x.onclick=x.onkeydown=e=>{if(e.type==='keydown'&&e.key!=='Enter')return;e.stopPropagation();go('dex');setTimeout(()=>{const el=$('#dx-pcsec');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})},120)}});}
   flushDexQ();
