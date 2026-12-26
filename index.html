@@ -492,7 +492,7 @@ select{font:16px "Noto Sans TC",sans-serif;min-height:48px;padding:8px 12px;bord
     <div class="row" style="margin-top:14px;justify-content:space-between"><b style="font-weight:500">答題音效</b><button class="sw" id="set-snd" role="switch" aria-checked="true" aria-label="答題音效"><span class="sw-l" id="snd-lb">開啟</span><span class="sw-t"><i></i></span></button></div>
     <div class="row" style="margin-top:6px;justify-content:space-between"><b style="font-weight:500">背景音樂</b><button class="sw" id="set-bgm" role="switch" aria-checked="false" aria-label="背景音樂"><span class="sw-l" id="bgm-lb">關閉</span><span class="sw-t"><i></i></span></button></div>
     <div id="bgm-more" hidden><div class="row small" style="justify-content:space-between;margin-top:4px"><span>音量</span><span id="bgm-vv">40</span></div><input type="range" id="bgm-vol" min="0" max="100" step="5" value="40" style="width:100%;accent-color:var(--green)" aria-label="背景音樂音量"></div>
-    <p class="small mute" style="margin:6px 0 0">背景音樂依時段換曲風：白天輕快、傍晚放鬆、夜晚安靜。作答時會自動調小聲。點一下畫面後才會開始播放；iPhone 開啟靜音模式時可能聽不到。</p>
+    <p class="small mute" style="margin:6px 0 0">輕柔的電鋼琴小曲，適合邊聽邊刷題。作答時會自動調小聲。點一下畫面後才會開始播放；iPhone 開啟靜音模式時可能聽不到。</p>
   </div>
 </section>
 
@@ -713,7 +713,7 @@ body.inquiz nav.tabs{display:none}
 {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const APP_VER='2026-12-26.08';
+const APP_VER='2026-12-26.09';
 const dc=x=>x==null?x:JSON.parse(JSON.stringify(x));
 const SUBJ={E:'教育理念與實務',D:'青少年發展與輔導',C:'課程教學與評量',L:'國語文能力測驗',T:'進階挑戰・教甄題'};
 const SHORT={E:'教育理念',D:'青少年發展',C:'課程教學',L:'國語文',T:'教甄'};
@@ -1106,42 +1106,42 @@ const WHISPER=['慢慢走，也是在前進…','今天的山路，從一題開�
 /* ---------- sound ---------- */
 let actx=null;
 /* ---------- 背景音樂（即時產生） ---------- */
-const BGM_MOODS={day:{bpm:84,root:60,prog:[[0,4,7],[7,11,14],[9,12,16],[5,9,12]],scale:[0,2,4,7,9],dens:.72,arp:.8},
- dusk:{bpm:72,root:62,prog:[[0,3,7],[-4,0,3],[3,7,10],[-2,2,5]],scale:[0,3,5,7,10],dens:.55,arp:.6},
- night:{bpm:60,root:57,prog:[[0,3,7],[-4,0,3],[3,7,10],[-2,2,5]],scale:[0,3,5,7,10],dens:.38,arp:.4}};
+const BGM_LV=.56;/* 和舊音樂一樣大聲 */
+/* 全天同一首「午後咖啡」：電鋼琴、鐵琴、輕鼓點，82 BPM；前 4 小節前奏，之後旋律 16 小節、休息 4 小節循環 */
 const mFreq=m=>440*Math.pow(2,(m-69)/12);
-function createBgm(ctx,dest,moodFn){
+const BGM_CH=[[48,[59,62,64,67]],[45,[55,60,64,71]],[50,[57,60,64,65]],[43,[57,59,64,65]],[52,[59,62,67,71]],[45,[55,61,64,70]],[50,[57,60,64,65]],[43,[57,59,64,65]]];
+const BGM_ML=[[[.5,79],[1,76],[2.5,74],[3,76]],[[1,72],[2,71],[2.5,69]],[[.5,77],[1,76],[2.5,72],[3,74]],[[1,71]],[[.5,74],[1,79],[2,78],[2.5,79],[3,83]],[[0,81],[1.5,79],[2,76]],[[.5,77],[1,81],[2.5,79],[3,77]],[[0,76],[1,74],[2,71]]];
+function createBgm(ctx,dest){
   const master=ctx.createGain();master.gain.value=0;master.connect(dest);
-  const dry=ctx.createGain();dry.gain.value=1;dry.connect(master);
-  const dl=ctx.createDelay(1.5),fb=ctx.createGain(),lp=ctx.createBiquadFilter(),wet=ctx.createGain();
-  lp.type='lowpass';lp.frequency.value=2200;fb.gain.value=.32;wet.gain.value=.35;dry.connect(dl);dl.connect(lp);lp.connect(fb);fb.connect(dl);lp.connect(wet);wet.connect(master);
-  let nextT=ctx.currentTime+.12,i=0,M=BGM_MOODS[moodFn()]||BGM_MOODS.day,mel=M.root+12+M.scale[2];
-  function note(f,t,dur,type,g,att){const o=ctx.createOscillator(),v=ctx.createGain();o.type=type;o.frequency.value=f;v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(g,t+att);v.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(v);v.connect(dry);o.start(t);o.stop(t+dur+.05)}
-  function bell(m,t,g){const f=mFreq(m);note(f,t,1.6,'sine',g,.006);note(f*2,t,.7,'sine',g*.28,.004);note(f*3,t,.35,'triangle',g*.08,.003)}
-  function step(until){
-    while(nextT<until){
-      const e=60/M.bpm/2,bar=Math.floor(i/8),pos=i%8;
-      if(pos===0){const nm=BGM_MOODS[moodFn()];if(nm&&nm!==M&&bar%4===0){M=nm;mel=M.root+12+M.scale[2]}}
-      const ch=M.prog[bar%4],R=M.root,bl=e*8;
-      dl.delayTime.setValueAtTime(e*3,nextT);
-      if(pos===0){ch.forEach(c=>note(mFreq(R-12+c),nextT,bl*1.05,'triangle',.035,bl*.35));note(mFreq(R-24+ch[0]),nextT,bl*.95,'sine',.11,.02)}
-      if(pos===4)note(mFreq(R-24+ch[0]+7),nextT,bl*.45,'sine',.06,.02);
-      if(Math.random()<M.arp){const a=[0,1,2,1,0,2,1,2][pos];note(mFreq(R+ch[a%ch.length]),nextT,e*2.2,'sine',.028,.01)}
-      if(pos%2===0&&Math.random()<(pos===0?.95:M.dens)){
-        const pool=[];for(let o=0;o<2;o++)for(const d of M.scale)pool.push(R+12+o*12+d);
-        let c=pool.filter(m=>Math.abs(m-mel)<=5);if(pos===0){const ct=c.filter(m=>ch.some(x=>((m-R-x)%12+12)%12===0));if(ct.length)c=ct}
-        if(!c.length)c=pool;mel=c[Math.floor(Math.random()*c.length)];bell(mel,nextT+(Math.random()-.5)*.012,pos===0?.085:.065)}
-      nextT+=e;i++}
-  }
+  const G=v=>{const g=ctx.createGain();g.gain.value=v;return g},FL=(ty,f,q)=>{const x=ctx.createBiquadFilter();x.type=ty;x.frequency.value=f;x.Q.value=q;return x};
+  const mix=G(BGM_LV),hp=FL('highpass',45,.7),lp=FL('lowpass',6500,.3);mix.connect(hp);hp.connect(lp);lp.connect(master);
+  const sr=ctx.sampleRate,n=sr*1.3|0,ir=ctx.createBuffer(2,n,sr);for(let c=0;c<2;c++){const d=ir.getChannelData(c);let l=0;for(let i=0;i<n;i++){l+=(Math.random()*2-1-l)*.35;d[i]=l*Math.pow(1-i/n,3.2)}}
+  const cv=ctx.createConvolver(),rs=G(1),rw=G(.4);cv.buffer=ir;rs.connect(cv);cv.connect(rw);rw.connect(mix);
+  const nb=ctx.createBuffer(1,sr,sr);{const d=nb.getChannelData(0);for(let i=0;i<sr;i++)d[i]=Math.random()*2-1}
+  const bus=(pan,send,lv=1)=>{const g=G(lv);let p=g;if(ctx.createStereoPanner){p=ctx.createStereoPanner();p.pan.value=pan;g.connect(p)}p.connect(mix);const s=G(send);p.connect(s);s.connect(rs);return g};
+  const B={ep:bus(.1,.35),bs:bus(0,.05,.5),dr:bus(.15,.15),bx:bus(.3,.6)};
+  const env=(t,g,a,d)=>{const v=ctx.createGain();v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g,t+a);v.gain.setTargetAtTime(0,t+a,d);return v};
+  const osc=(f,t,e,type='sine')=>{const x=ctx.createOscillator();x.type=type;x.frequency.value=f;x.start(t);x.stop(e);return x};
+  function vibes(m,t,g){const f=mFreq(m),v=env(t,g,.004,.55),w=env(t,g*.12,.003,.12),tr=G(.88),lg=G(.12);osc(f,t,t+3).connect(v);osc(f*4,t,t+.9).connect(w);osc(4.6,t,t+3).connect(lg);lg.connect(tr.gain);v.connect(tr);w.connect(tr);tr.connect(B.bx)}
+  function ep(m,t,dur,g){const f=mFreq(m),e=t+dur+1,c=osc(f,t,e),md=osc(f,t,e),mg=ctx.createGain(),v=ctx.createGain();mg.gain.setValueAtTime(f*.9,t);mg.gain.setTargetAtTime(f*.18,t,.25);md.connect(mg);mg.connect(c.frequency);
+    v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g,t+.012);v.gain.setTargetAtTime(g*.35,t+.012,.7);v.gain.setTargetAtTime(0,t+dur,.12);c.connect(v);v.connect(B.ep)}
+  function bass(m,t,dur,g){const f=mFreq(m),v=ctx.createGain(),hg=G(.35);v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g,t+.015);v.gain.setTargetAtTime(g*.55,t+.015,.3);v.gain.setTargetAtTime(0,t+dur*.9,.06);osc(f,t,t+dur+.5).connect(v);osc(f,t,t+dur+.5,'triangle').connect(hg);hg.connect(v);v.connect(B.bs)}
+  function noise(t,g,fr,d,type,q){const s=ctx.createBufferSource(),fl=FL(type,fr,q),v=env(t,g,.004,d);s.buffer=nb;s.connect(fl);fl.connect(v);v.connect(B.dr);s.start(t,Math.random()*.5);s.stop(t+d*8+.05)}
+  function kick(t,g){const x=osc(110,t,t+.4),v=env(t,g,.004,.07);x.frequency.setValueAtTime(110,t);x.frequency.exponentialRampToValueAtTime(48,t+.09);x.connect(v);v.connect(B.bs)}
+  const s=60/82;let nextT=ctx.currentTime+.12,b=0;
+  function bar(t0){const T=p=>t0+(p+(p%1===.5?.1:0))*s+Math.random()*.006,k=b<4?-1:(b-4)%20,[ba,ch]=BGM_CH[b<4?b:k%8],m=k>=0&&k<16?BGM_ML[k%8]:null;
+    ch.forEach((x,j)=>{ep(x,T(0)+j*.012,1.35*s,.075);ep(x,T(2.5)+j*.01,1.1*s,.055)});bass(ba-12,T(0),1.4*s,.27);bass(ba-12,T(2.5),.5*s,.17);bass(ba-5,T(3),.8*s,.18);
+    if(m)for(const[p,x]of m)vibes(x,T(p),.13);
+    if(b>=2){kick(T(0),.3);kick(T(2.5),.2);noise(T(1),.07,1900,.05,'bandpass',.6);noise(T(3),.07,1900,.05,'bandpass',.6);for(let i=0;i<8;i++)noise(T(i/2),i%2?.012:.022,7500,.016,'highpass',.5)}}
+  function step(until){if(nextT<ctx.currentTime)nextT=ctx.currentTime+.1;while(nextT<until){bar(nextT);nextT+=4*s;b++}}
   return{master,step}
 }
 let bctx=null,bgm=null,bgmTimer=null,bgmLast=-1;
 const bgmOn=()=>!!prof&&prof.bgm===true;
 const bgmVol=()=>Math.max(0,Math.min(100,prof.bgmVol??40))/100;
-const bgmMood=()=>{const sl=TEST.slot!=null?TEST.slot:slotNow();return sl>=2&&sl<=5?'day':sl===6?'dusk':'night'};
 function bgmLevel(tc){if(!bgm||!bctx)return;const v=bgmVol(),k=document.body.classList.contains('inquiz')?.35:1,tg=v*v*k*.9;if(Math.abs(tg-bgmLast)<.001)return;bgmLast=tg;bgm.master.gain.cancelScheduledValues(bctx.currentTime);bgm.master.gain.setTargetAtTime(tg,bctx.currentTime,tc||.8)}
 function bgmStart(){if(!bgmOn())return;try{bctx=bctx||new (window.AudioContext||window.webkitAudioContext)();if(bctx.state==='suspended')bctx.resume();
-  if(!bgm){bgm=createBgm(bctx,bctx.destination,bgmMood);bgmLast=-1}bgm.step(bctx.currentTime+.6);bgmLevel(1.2);
+  if(!bgm){bgm=createBgm(bctx,bctx.destination);bgmLast=-1}bgm.step(bctx.currentTime+.6);bgmLevel(1.2);
   if(!bgmTimer)bgmTimer=setInterval(()=>{if(!bgm||!bctx||bctx.state!=='running')return;bgm.step(bctx.currentTime+.6);bgmLevel(.8)},150)}catch{}}
 function bgmStop(){if(bgmTimer){clearInterval(bgmTimer);bgmTimer=null}if(bgm&&bctx){const b=bgm;bgm=null;bgmLast=-1;b.master.gain.cancelScheduledValues(bctx.currentTime);b.master.gain.setTargetAtTime(0,bctx.currentTime,.25);setTimeout(()=>{try{b.master.disconnect()}catch{}},1500)}}
 function bgmArm(){if(!bgmOn()||bgm)return;const go=()=>{removeEventListener('pointerdown',go,true);removeEventListener('keydown',go,true);bgmStart()};addEventListener('pointerdown',go,true);addEventListener('keydown',go,true)}
@@ -1851,6 +1851,8 @@ const NSK=['academy','jinbang','wuyue','sanjian','angel','alitrain','mingyue'];
 
 /* 版本更新快報：CHANGELOG 新的放最前面；kind:'feat' 功能更新、'fix' 修正與調整 */
 const CHANGELOG=[
+ {v:'2026-12-26.09',d:'12/26',kind:'fix',t:'🎵 背景音樂調整',
+  items:['背景音樂換成輕快柔和的新曲子，全天播放同一首']},
  {v:'2026-12-26.07',d:'12/26',kind:'fix',t:'🔧 登山路線修正',
   items:['登山改為 7 天一輪：連續刷題第 7 天登頂，隔天回到起點重新出發','修正登山者在起點時超出畫面的問題']},
  {v:'2026-12-26.06',d:'12/26',kind:'fix',t:'🔧 學者卡只計算選擇題',
