@@ -294,6 +294,8 @@ button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-vis
 textarea{width:100%;min-height:220px;font:16px/1.7 "Noto Sans TC",sans-serif;padding:14px;border-radius:16px;border:2px solid var(--line);background:var(--card);color:var(--ink);resize:vertical}
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:18px 16px calc(18px + env(safe-area-inset-bottom));border-top:3px solid var(--line);background:var(--card);transform:translateY(105%);transition:transform .25s ease-out;max-height:78vh;overflow:auto}
 .sheet.on{transform:none}
+.nw-hd{position:sticky;top:-18px;z-index:2;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin:-18px 0 0;padding:18px 0 10px;background:var(--card)}
+.nw-x{flex:none;width:44px;height:44px;margin:-6px -6px 0 0;display:grid;place-items:center;border:1.5px solid var(--line);border-radius:50%;background:var(--card);color:inherit;cursor:pointer}
 .sheet>div{max-width:640px;margin:0 auto}
 .sheet.ok{background:var(--greenbg);border-color:var(--green)}.sheet.bad{background:var(--coralbg);border-color:var(--coral)}
 .sheet h3{font-size:24px;margin-bottom:6px}.sheet.ok h3{color:var(--green)}.sheet.bad h3{color:var(--coral)}
@@ -713,7 +715,7 @@ body.inquiz nav.tabs{display:none}
 {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const APP_VER='2026-12-26.09';
+const APP_VER='2026-12-27.01';
 const dc=x=>x==null?x:JSON.parse(JSON.stringify(x));
 const SUBJ={E:'教育理念與實務',D:'青少年發展與輔導',C:'課程教學與評量',L:'國語文能力測驗',T:'進階挑戰・教甄題'};
 const SHORT={E:'教育理念',D:'青少年發展',C:'課程教學',L:'國語文',T:'教甄'};
@@ -1140,11 +1142,12 @@ let bctx=null,bgm=null,bgmTimer=null,bgmLast=-1;
 const bgmOn=()=>!!prof&&prof.bgm===true;
 const bgmVol=()=>Math.max(0,Math.min(100,prof.bgmVol??40))/100;
 function bgmLevel(tc){if(!bgm||!bctx)return;const v=bgmVol(),k=document.body.classList.contains('inquiz')?.35:1,tg=v*v*k*.9;if(Math.abs(tg-bgmLast)<.001)return;bgmLast=tg;bgm.master.gain.cancelScheduledValues(bctx.currentTime);bgm.master.gain.setTargetAtTime(tg,bctx.currentTime,tc||.8)}
-function bgmStart(){if(!bgmOn())return;try{bctx=bctx||new (window.AudioContext||window.webkitAudioContext)();if(bctx.state==='suspended')bctx.resume();
+function bgmStart(){if(!bgmOn())return;try{bctx=bctx||new (window.AudioContext||window.webkitAudioContext)();if(bctx.state!=='running')bctx.resume().catch(()=>{});
   if(!bgm){bgm=createBgm(bctx,bctx.destination);bgmLast=-1}bgm.step(bctx.currentTime+.6);bgmLevel(1.2);
   if(!bgmTimer)bgmTimer=setInterval(()=>{if(!bgm||!bctx||bctx.state!=='running')return;bgm.step(bctx.currentTime+.6);bgmLevel(.8)},150)}catch{}}
 function bgmStop(){if(bgmTimer){clearInterval(bgmTimer);bgmTimer=null}if(bgm&&bctx){const b=bgm;bgm=null;bgmLast=-1;b.master.gain.cancelScheduledValues(bctx.currentTime);b.master.gain.setTargetAtTime(0,bctx.currentTime,.25);setTimeout(()=>{try{b.master.disconnect()}catch{}},1500)}}
-function bgmArm(){if(!bgmOn()||bgm)return;const go=()=>{removeEventListener('pointerdown',go,true);removeEventListener('keydown',go,true);bgmStart()};addEventListener('pointerdown',go,true);addEventListener('keydown',go,true)}
+/* 手機要「放開手指」才算使用者操作，按下的瞬間不算；所以每次點擊都檢查，沒在播就再試，切回分頁被系統暫停時也適用 */
+function bgmArm(){const go=()=>{if(bgmOn()&&(!bgm||!bctx||bctx.state!=='running'))bgmStart()};for(const e of['pointerup','touchend','click','keydown'])addEventListener(e,go,true)}
 document.addEventListener('visibilitychange',()=>{if(!bctx)return;if(document.hidden)bctx.suspend().catch(()=>{});else if(bgm)bctx.resume().catch(()=>{})});
 function tone(ok){if(!prof.sound)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const now=actx.currentTime;(ok?[660,880]:[220,180]).forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.type=ok?'sine':'triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,now+i*.09);g.gain.exponentialRampToValueAtTime(.18,now+i*.09+.02);g.gain.exponentialRampToValueAtTime(.0001,now+i*.09+.25);o.connect(g).connect(actx.destination);o.start(now+i*.09);o.stop(now+i*.09+.3)})}catch{}}
 function plusXP(n,el){if(!n)return;const r=(el||$('#q-bar')).getBoundingClientRect();const p=document.createElement('div');p.className='plus';p.textContent='+'+n+' XP';p.style.left=Math.min(innerWidth-110,r.left+r.width/2-40)+'px';p.style.top=(r.top+window.scrollY>0?r.top:80)+'px';document.body.appendChild(p);setTimeout(()=>p.remove(),950)}
@@ -1851,6 +1854,8 @@ const NSK=['academy','jinbang','wuyue','sanjian','angel','alitrain','mingyue'];
 
 /* 版本更新快報：CHANGELOG 新的放最前面；kind:'feat' 功能更新、'fix' 修正與調整 */
 const CHANGELOG=[
+ {v:'2026-12-27.01',d:'12/27',kind:'fix',t:'🔧 功能修正',
+  items:['修正打開網頁後，背景音樂沒有播放的問題','版本更新紀錄右上角新增關閉按鈕']},
  {v:'2026-12-26.09',d:'12/26',kind:'fix',t:'🎵 背景音樂調整',
   items:['背景音樂換成輕快柔和的新曲子，全天播放同一首']},
  {v:'2026-12-26.07',d:'12/26',kind:'fix',t:'🔧 登山路線修正',
@@ -1906,9 +1911,9 @@ function newsHtml(list){return list.map(e=>`<div style="margin-top:14px;padding:
   <ul style="margin:8px 0 0;padding-left:1.2em;line-height:1.65" class="small">${e.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
   ${e.cta?`<div class="small" style="margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--greenbg);color:var(--green);line-height:1.6">${esc(e.cta)}</div>`:''}</div>`).join('')}
 function showNews(list,title){const sh=$('#sheet');sh.className='sheet on';const g=list.find(e=>e.go);
-  $('#sheet-in').innerHTML=`<h3 class="disp" style="margin:0">${esc(title)}</h3><div class="small mute" style="margin-top:2px">目前版本 ${esc(APP_VER)}</div>${newsHtml(list)}
+  $('#sheet-in').innerHTML=`<div class="nw-hd"><div><h3 class="disp" style="margin:0">${esc(title)}</h3><div class="small mute" style="margin-top:2px">目前版本 ${esc(APP_VER)}</div></div><button class="nw-x" id="nw-x" aria-label="關閉"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 4 16 16M16 4 4 16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>${newsHtml(list)}
    ${g?`<button class="btn" style="width:100%;margin-top:14px" id="nw-go">${esc(g.goT||'去看看')}</button>`:''}<button class="btn ${g?'ghost':''}" style="width:100%;margin-top:8px" id="nw-ok">${g?'晚點再說':'知道了'}</button>`;
-  $('#nw-ok').onclick=()=>sh.className='sheet';
+  sh.scrollTop=0;$('#nw-ok').onclick=$('#nw-x').onclick=()=>sh.className='sheet';
   if(g)$('#nw-go').onclick=()=>{sh.className='sheet';go(g.go);if(g.at2)setTimeout(()=>{const e=$(g.at2);if(e)e.scrollIntoView({behavior:'smooth',block:'center'})},200)}}
 function whatsNew(tries=0){if(quiz)return;const sh=$('#sheet');if(sh.classList.contains('on')){if(tries<20)setTimeout(()=>whatsNew(tries+1),1500);return}
   const out=CHANGELOG.filter(newsOut);let seen=prof.seenNews;
