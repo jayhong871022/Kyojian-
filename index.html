@@ -39,6 +39,8 @@ button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-vis
 .tierbar{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap}.tierbar span{font-size:11px;padding:2px 7px;border-radius:99px;color:#2a2433}.yrs{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.yr{font-size:11px;padding:2px 7px;border-radius:8px;border:1px solid var(--line);color:var(--mute)}.yr.ok{background:#f3e3a8;border-color:#e0c66a;color:#3a2a1a}.yr i{font-style:normal;margin-left:3px;opacity:.8}
 .rbd{display:inline-flex;align-items:center;gap:3px;margin-left:6px;font-size:11px;padding:1px 7px 1px 4px;border-radius:99px;background:var(--line);color:var(--ink);vertical-align:2px;white-space:nowrap}.pin{float:right;font-size:12px;line-height:1;font-family:inherit;padding:5px 9px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--mute);cursor:pointer;margin-left:6px}.pin.on{background:#1d5a4a;border-color:#1d5a4a;color:#fff}
 .rk .sig{display:block;width:fit-content}
+.dn-in{width:100%;font:16px "Noto Sans TC",sans-serif;min-height:52px;padding:8px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}.dn-in[aria-invalid=true]{border-color:var(--coral)}.dn-er{color:var(--coral);min-height:1.65em;margin:4px 0 8px}
+#dn-gate{position:fixed;inset:0;z-index:60;background:var(--bg);overflow:auto;padding:max(16px,env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}.dg{max-width:440px;margin:0 auto;text-align:center}.dg h2{font-size:28px;margin-top:22px}.dg .dn-in{text-align:center;font-size:18px}
 .bdc{align-items:center;text-align:center;min-height:170px}.bdc b{font-size:14px}.bdc>span{font-size:11px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.bdc .bdm{margin:6px 0 2px}.bdc:not(.own){border-style:dashed;background:light-dark(#f1efe8,#22282a)}.bdc:not(.own) .bdm{opacity:.6}.bdc.own{background:light-dark(#fbf6e4,#2a2614);border-color:light-dark(#e0c66a,#8a7430)}.bdc.sel{outline:3px solid var(--sun);outline-offset:1px}
 .tierdots{display:flex;gap:3px;justify-content:center;margin-top:auto}.tierdots i{width:12px;height:5px;border-radius:3px}
 .bdpick{border:1.5px solid var(--line);border-radius:14px;background:var(--card);padding:8px 10px;gap:10px;cursor:pointer}.bdpick.on{border-color:var(--green)}
@@ -715,7 +717,7 @@ body.inquiz nav.tabs{display:none}
 {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const APP_VER='2026-12-27.02';
+const APP_VER='2026-12-28.01';
 const dc=x=>x==null?x:JSON.parse(JSON.stringify(x));
 const SUBJ={E:'教育理念與實務',D:'青少年發展與輔導',C:'課程教學與評量',L:'國語文能力測驗',T:'進階挑戰・教甄題'};
 const SHORT={E:'教育理念',D:'青少年發展',C:'課程教學',L:'國語文',T:'教甄'};
@@ -1861,6 +1863,8 @@ const NSK=['academy','jinbang','wuyue','sanjian','angel','alitrain','mingyue'];
 
 /* 版本更新快報：CHANGELOG 新的放最前面；kind:'feat' 功能更新、'fix' 修正與調整 */
 const CHANGELOG=[
+ {v:'2026-12-28.01',d:'12/28',kind:'fix',t:'🔧 排行榜名稱調整',
+  items:['還沒取名的夥伴，登入後要先取一個山友名，排行榜就能認出彼此','山友名為 2–10 個字，不能和其他夥伴重複，之後可以在排行榜頁修改']},
  {v:'2026-12-27.02',d:'12/27',kind:'feat',t:'🛋️ 教甄新科目：諮商與輔導！',
   items:['「進階挑戰・教甄題」新增「諮商與輔導」801 題，每題都有解析，教甄題庫共 3,582 題','學者圖鑑新增 7 位：波爾斯、榮格、法蘭克、亞隆、伯恩、沃爾普、拉澤勒斯，共 90 位','以前答對過的相關題，會自動算進新學者卡的進度'],
   cta:'到首頁往下滑，在教甄題選「諮商與輔導」，看看今天會先遇見哪位學者吧！',go:'home',at2:'#h-tz',goT:'去挑戰諮商與輔導'},
@@ -2662,16 +2666,37 @@ function subBoard(){
 
 async function renderDN(){
   const box=$('#rk-dn');if(!box||!db||!uid)return;
-  if(prof.dnSet&&!dnEditing){box.innerHTML=`<div class="row small mute" style="margin-bottom:8px">排行榜上的你：<b style="color:var(--ink);font-weight:500" id="dn-cur"></b><button class="chip" id="dn-edit" style="min-height:36px">修改名稱</button><button class="chip" id="dn-av" style="min-height:36px">更換頭像</button><button class="chip" id="dn-sig" style="min-height:36px">個性簽名</button></div>`;$('#dn-av').onclick=openAvatarPicker;$('#dn-sig').onclick=openSigEditor;$('#dn-cur').textContent=prof.dnOff?'學習夥伴（不顯示名字）':prof.dn;$('#dn-edit').onclick=()=>{dnEditing=true;renderDN()};return}
+  if(!dnNeed()&&!dnEditing){box.innerHTML=`<div class="row small mute" style="margin-bottom:8px">排行榜上的你：<b style="color:var(--ink);font-weight:500" id="dn-cur"></b><button class="chip" id="dn-edit" style="min-height:36px">修改名稱</button><button class="chip" id="dn-av" style="min-height:36px">更換頭像</button><button class="chip" id="dn-sig" style="min-height:36px">個性簽名</button></div>`;$('#dn-av').onclick=openAvatarPicker;$('#dn-sig').onclick=openSigEditor;$('#dn-cur').textContent=prof.dn;$('#dn-edit').onclick=()=>{dnEditing=true;renderDN()};return}
   if($('#dn-in'))return;
-  let mine='';try{mine=(await userCap.me()).name||''}catch{}
-  box.innerHTML=`<div class="card" style="margin-bottom:12px"><b style="font-weight:500">要在排行榜顯示你的名字嗎？</b><p class="small mute" style="margin:4px 0 10px">Claude 不會把你的帳號名稱給其他人看，所以要由你自己確認一次。已先帶入你的 Claude 帳號名稱，也可以改成暱稱。所有能開這個 app 的人都看得到。</p>
-  <input id="dn-in" maxlength="30" style="width:100%;font:16px 'Noto Sans TC',sans-serif;min-height:48px;padding:8px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)">
-  <div class="row" style="margin-top:10px;flex-wrap:nowrap"><button class="btn ghost" id="dn-no" style="flex:1">不顯示名字</button><button class="btn" id="dn-ok" style="flex:1">顯示這個名字</button></div></div>`;
-  $('#dn-in').value=prof.dnSet&&!prof.dnOff?prof.dn:mine;
-  $('#dn-ok').onclick=()=>{const v=$('#dn-in').value.trim().slice(0,30);if(!v){$('#dn-in').focus();return}prof.dn=v;prof.dnOff=false;prof.dnSet=true;dnEditing=false;saveProf();renderRank()};
-  $('#dn-no').onclick=()=>{prof.dnOff=true;prof.dnSet=true;dnEditing=false;saveProf();renderRank()};
+  const had=!dnNeed();
+  box.innerHTML=`<div class="card" style="margin-bottom:12px"><label for="dn-in" style="font-weight:500">${had?'修改山友名':'幫自己取個山友名'}</label><p class="small mute" style="margin:4px 0 10px">2–10 個字，所有夥伴都看得到。</p>
+  <input id="dn-in" class="dn-in" maxlength="30" autocomplete="off" enterkeyhint="done"><p class="small dn-er" id="dn-er" role="alert"></p>
+  <div class="row" style="flex-wrap:nowrap">${had?'<button class="btn ghost" id="dn-no" style="flex:1">取消</button>':''}<button class="btn" id="dn-ok" style="flex:1">儲存</button></div></div>`;
+  $('#dn-in').value=prof.dn||'';dnBind($('#dn-in'),$('#dn-ok'),$('#dn-er'),()=>{dnEditing=false;renderRank()});
+  if(had)$('#dn-no').onclick=()=>{dnEditing=false;renderRank()};
 }
+/* 山友名（必填）：dnNeed 判斷要不要取名，nameGate 在進首頁前擋住，連不上雲端時不擋 */
+const NO_NAME='尚未取名的山友';
+const dnNorm=v=>String(v||'').normalize('NFKC').replace(/[\s\u200b-\u200f\u2060\ufeff]/g,'').toLowerCase();
+const dnNeed=()=>!!prof.dnOff||!dnNorm(prof.dn);
+function dnCheck(v){const n=[...v].length;if(!dnNorm(v))return'請先輸入山友名。';if([...dnNorm(v)].length<2)return'至少要 2 個字。';if(n>10)return`最多 10 個字，目前 ${n} 個字。`;
+  if(!/[\p{L}\p{N}]/u.test(v))return'請至少包含一個文字或數字。';if(dnNorm(v).includes('學習夥伴')||[NO_NAME,'匿名','無名'].includes(dnNorm(v)))return'這個名稱認不出是誰，請換一個。';return''}
+async function dnTaken(v){let tm;try{const r=await Promise.race([db.collection('board').orderBy('xp','desc').limit(100).get(),new Promise((_,j)=>{tm=setTimeout(()=>j(new Error('timeout')),8000)})]);return r.docs.some(d=>d.id!==uid&&dnNorm(dc(d.data()).dn)===dnNorm(v))}finally{clearTimeout(tm)}}
+function dnBind(inp,btn,er,done){let busy=false;const lb=btn.textContent;
+  const go=async()=>{if(busy)return;const v=inp.value.trim().replace(/\s+/g,' ');let m=dnCheck(v);
+    if(!m){busy=true;btn.disabled=true;btn.textContent='確認中…';try{if(await dnTaken(v))m='已經有夥伴用這個名字了，請換一個。'}catch(e){console.warn('name',e)}busy=false;btn.disabled=false;btn.textContent=lb}
+    if(m){er.textContent=m;inp.setAttribute('aria-invalid','true');inp.focus();return}
+    prof.dn=v;prof.dnOff=false;prof.dnSet=true;saveProf();done()};
+  btn.onclick=go;inp.oninput=()=>{er.textContent='';inp.removeAttribute('aria-invalid')};inp.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();go()}}}
+function nameGate(){if(!db||!uid||!srvOK||!dnNeed())return Promise.resolve();
+  return new Promise(res=>{const o=document.createElement('div');o.id='dn-gate';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-labelledby','dg-t');
+    o.innerHTML=`<div class="dg"><div class="rscene" style="height:min(30vh,240px);margin:0"><svg id="dg-svg" aria-hidden="true"></svg></div>
+    <h2 class="disp" id="dg-t">幫自己取個山友名</h2><p class="mute" style="margin:8px 0 16px">讓一起爬山的夥伴認得你。</p>
+    <input id="dg-in" class="dn-in" maxlength="30" autocomplete="off" enterkeyhint="done" aria-label="山友名" aria-describedby="dg-h dg-er" placeholder="例如：小明、阿山老師">
+    <p class="small dn-er" id="dg-er" role="alert"></p><button class="btn" id="dg-ok" style="width:100%">出發！</button>
+    <p class="small mute" id="dg-h" style="margin:14px 0 0">2–10 個字，會顯示在排行榜，所有夥伴都看得到。建議用朋友認得出的稱呼，之後可以在排行榜修改。</p></div>`;
+    const app=$('#app');app.inert=true;document.body.appendChild(o);scene($('#dg-svg'),{p:palette(),t:.3,seed:4});$('#dg-in').value=prof.dn||'';
+    dnBind($('#dg-in'),$('#dg-ok'),$('#dg-er'),()=>{o.remove();app.inert=false;res()})})}
 
 /* ---------- 頭像 ---------- */
 const AV=[['acct','帳號照片'],['long','女性長髮'],['short','女性短髮'],['ponyA','高馬尾'],['ponyB','低馬尾'],['princess','公主頭'],['buzz','男性寸頭'],['slick','男性油頭'],['fringe','男性前瀏海'],['side','男性旁分'],['dog','白色狗'],['cat','三花貓'],['bear','白熊']];
@@ -2756,10 +2781,10 @@ async function renderRank(){
   let names={};try{names=userCap&&userCap.profiles?await userCap.profiles(rows.map(r=>r.id)):{}}catch{}
   if(my!==rankSeq)return;
   const medalC=['#d9a53a','#9aa7b0','#b07a4a'];topMark(rows.map(r=>r.id));
-  box.innerHTML=rows.length?rows.map((r,i)=>{const L=level(r.xp),me=r.id===uid,nm=(names[r.id]&&names[r.id].name)||'學習夥伴';
+  box.innerHTML=rows.length?rows.map((r,i)=>{const L=level(r.xp),me=r.id===uid,nm='';
     return`<div class="rk${me?' me':''}"><span class="no" ${i<3?`style="background:${medalC[i]};color:#fff"`:''}>${i+1}</span>${me?`<button class="avb" id="av-me" aria-label="更換頭像">${avHTML(r.av,names[r.id],true)}<span class="avpen">✎</span></button>`:`<span class="avb">${avHTML(r.av,names[r.id])}</span>`}<div><b class="nm"></b>${r.bd?`<span class="rbd"><svg width="13" height="13" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="${r.bc}"/><path d="M6 31 17 13l5 7 4-5 9 16z" fill="#1d5a4a"/></svg>${esc(r.bd)}</span>`:''}${me?' <span class="tag">我</span>':''}${me?'<button class="sig sig-me" id="sig-me" aria-label="修改個性簽名"></button>':'<div class="sig"></div>'}<div class="small mute" style="display:flex;gap:6px;align-items:center">${gem(L.color,16)}${esc(L.name)}${r.streak?'・連勝 '+r.streak+' 天':''}</div></div><span class="xpv">${r.xp}<span class="small mute"> XP</span></span></div>`}).join(''):'<p class="mute">還沒有人上榜，完成一組題目就會出現在這裡。</p>';
   $$('#rk-list .sig').forEach((el,i)=>{const g=rows[i].id===uid?mySig():rows[i].sig;el.textContent=g?g:(rows[i].id===uid?'點這裡寫個性簽名':'')});
-  $$('#rk-list .nm').forEach((el,i)=>el.textContent=rows[i].dn||(names[rows[i].id]&&names[rows[i].id].name)||'學習夥伴');
+  $$('#rk-list .nm').forEach((el,i)=>el.textContent=rows[i].dn||(names[rows[i].id]&&names[rows[i].id].name)||NO_NAME);
   renderDN();
   const am=$('#av-me');if(am)am.onclick=openAvatarPicker;const sm=$('#sig-me');if(sm)sm.onclick=openSigEditor;
   const meIdx=rows.findIndex(r=>r.id===uid);
@@ -3185,6 +3210,7 @@ new MutationObserver(()=>{if(view==='home')renderHome()}).observe(document.docum
   const lost=applyDecay();
   try{dexInit()}catch(e){console.warn('dex',e)}
   try{const nb=Object.keys(prof.badges||{}).length;{const MV={s7:'streakT',s30:'streakT',s100:'streakT',q100:'qT',q500:'qT',q1000:'qT',note10:'noteT',note50:'noteT'};if(MV[prof.showBadge])prof.showBadge=MV[prof.showBadge]}if(prof.badges.top3&&!(prof.badgeT&&prof.badgeT.top3>=0)){delete prof.badges.top3;if(prof.showBadge==='top3')prof.showBadge=null;saveProf()}badgeCheck();if(Object.keys(prof.badges||{}).length!==nb)saveProf()}catch(e){console.warn('badge',e)}repCheck();topLoad();
+  await nameGate();
   if(db&&uid&&prof.lastSet&&boardXP===null){boardXP=prof.xp;boardDN=boardEntry().dn;db.doc('board/'+uid).set(boardEntry()).catch(()=>{})}
   setTimeout(()=>whatsNew(),900);
   document.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest('.ptp');if(!g)return;g.classList.remove('tap');void g.getBBox();g.classList.add('tap');setTimeout(()=>g.classList.remove('tap'),600)});
