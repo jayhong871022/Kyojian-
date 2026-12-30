@@ -71,6 +71,7 @@ button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-vis
 .scene>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .scene .over{position:absolute;left:22px;top:20px;right:22px;color:var(--st,#22302b);text-shadow:var(--sts,none)}
 .board .big{font-weight:200;font-size:clamp(64px,18vw,92px);line-height:1;letter-spacing:.02em}
+.fest{display:flex;align-items:center;justify-content:center;gap:8px;width:calc(100% - 28px);margin:12px 14px 0;min-height:44px;padding:8px 14px;border-radius:999px;background:#f6d98a;color:#4d3606;border:1.5px solid #e0b04a;font-size:15px;font-weight:500;line-height:1.35}.fest svg{flex:none}.fest[hidden]{display:none}
 .whisper{font-weight:300;letter-spacing:.12em;font-size:15px;opacity:.85;margin-top:6px}
 .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;padding:14px 14px 16px}
 .day{text-align:center;font-size:13px;color:var(--mute)}
@@ -244,6 +245,7 @@ button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-vis
         <div class="whisper" id="b-today">還沒出發…</div>
       </div>
     </div>
+    <button class="fest" id="h-fest" hidden><svg width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><rect x=".8" y=".8" width="18.4" height="12.4" rx="2" fill="#fffaf0" stroke="#b0642c" stroke-width="1.4"/><path d="M1.5 2 10 8l8.5-6" fill="none" stroke="#b0642c" stroke-width="1.4" stroke-linejoin="round"/></svg><span>今日有節日限定明信片，快點刷題吧！</span></button>
     <div class="week" id="week"></div>
   </div>
   <div class="card chc" id="h-ch"></div>
@@ -608,7 +610,6 @@ select{font:16px "Noto Sans TC",sans-serif;min-height:48px;padding:8px 12px;bord
   <div id="dx-pcset" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"></div>
   <div class="chips" data-dxf="pc" style="margin-top:8px"><button class="chip" data-f="all">全部</button><button class="chip" data-f="own">已收到</button><button class="chip" data-f="not">未收到</button></div>
   <div class="pcrow" id="dx-pc"></div>
-  <div id="dx-pcfsec" hidden><div class="small" style="margin-top:12px"><b>節日限定</b><span class="mute">　不列入 13 張的收集進度</span></div><div class="pcrow" id="dx-pcf" style="grid-template-rows:auto"></div></div>
   <div class="dxhint">← 左右滑動看更多 →</div>
   </div>
   <div class="dxhd"><h2 class="sub">山景外觀</h2><span class="small mute" id="dx-skn"></span></div>
@@ -717,7 +718,7 @@ body.inquiz nav.tabs{display:none}
 {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const APP_VER='2026-12-28.01';
+const APP_VER='2026-12-31.01';
 const dc=x=>x==null?x:JSON.parse(JSON.stringify(x));
 const SUBJ={E:'教育理念與實務',D:'青少年發展與輔導',C:'課程教學與評量',L:'國語文能力測驗',T:'進階挑戰・教甄題'};
 const SHORT={E:'教育理念',D:'青少年發展',C:'課程教學',L:'國語文',T:'教甄'};
@@ -1700,10 +1701,14 @@ function pcSil(id){const c=PCB[id],[b]=PC_RS[c[3]];return`<svg viewBox="0 0 600 
 /* 掉落：每組最多一張；登頂保底優先 */
 function pcGive(id){const D=pcD(),t=today();D[id]=D[id]||[];const isNew=!D[id].length;D[id].push(t);prof.pcNew=1;return{id,isNew,n:D[id].length,date:t}}
 function pcPick(pool){const w=pool.map(id=>PCB[id][3]==='稀有'?1:PCB[id][3]==='限定'?.5:2.5),s=w.reduce((a,b)=>a+b,0);let r=Math.random()*s;for(let i=0;i<pool.length;i++){r-=w[i];if(r<=0)return pool[i]}return pool[pool.length-1]}
-function pcFest(){if(!pcFestOn())return null;const n=new Date(),m=n.getMonth(),d=n.getDate(),eve=m===11&&d===31;if(!eve&&!(m===0&&d===1&&n.getHours()<12))return null;
-  const y=n.getFullYear()-(eve?0:1),got=pcD().elephant||[];if(got.includes(`${y}-12-31`)||got.includes(`${y+1}-01-01`))return null;return Object.assign(pcGive('elephant'),{fest:1})}
+function pcFestNow(){if(!pcFestOn())return false;const n=new Date(),m=n.getMonth(),d=n.getDate(),eve=m===11&&d===31;if(!eve&&!(m===0&&d===1&&n.getHours()<12))return false;
+  const y=n.getFullYear()-(eve?0:1),got=pcD().elephant||[];return!(got.includes(`${y}-12-31`)||got.includes(`${y+1}-01-01`))}
+function pcFest(){return pcFestNow()?Object.assign(pcGive('elephant'),{fest:1}):null}
+/* 首頁膠囊：現在領得到、但還沒收到的節日限定（新增節日卡時，在 pcFestDue 加上條件） */
+const pcDawnNow=()=>{const t=today();return pcOn()&&t.endsWith('-01-01')&&!(pcD().maxi||[]).includes(t)};
+const pcFestDue=()=>pcFestNow()||pcDawnNow();
 /* 元旦限定：每年 1/1 答完任何一題（對錯都算）就拿到，記在 prof.pcPend，整組結束或回首頁時才播收信動畫 */
-function pcDawn(){const t=today();if(!pcOn()||!t.endsWith('-01-01')||(pcD().maxi||[]).includes(t))return;pcGive('maxi');prof.pcPend=t}
+function pcDawn(){if(!pcDawnNow())return;pcGive('maxi');prof.pcPend=today()}
 function pcPendTake(){const t=prof.pcPend,L=pcD().maxi||[];if(!t)return null;prof.pcPend='';return L.includes(t)?{id:'maxi',isNew:L.length===1,n:L.length,date:t,fest:1}:null}
 function pcPendShow(k=0){if(!prof.pcPend||quiz||view!=='home')return;if($('#sheet').classList.contains('on')||$('#pc-ov')){if(k<60)setTimeout(()=>pcPendShow(k+1),1500);return}
   const g=pcPendTake();badgeCheck();saveProf();if(g)pcShowGet([g])}
@@ -1743,12 +1748,11 @@ function pcShowGet(L){const g=L[0],more=L.slice(1);if(!g)return;const c=PCB[g.id
 /* 明信片冊 */
 let pcF='all';
 function renderPcAlbum(){const sec=$('#dx-pcsec');if(!sec)return;sec.hidden=!pcOn();if(!pcOn())return;prof.pcNew=0;
-  const D=pcD(),own=pcOwned();$('#dx-pcn').textContent=`${own.length} / ${PC.length}・郵戳 ${pcStamps()} 個`;
-  $('#dx-pcset').innerHTML=Object.values(PC_SET).map(([n,ids])=>{const k=ids.filter(id=>(D[id]||[]).length).length;return`<span class="chip" style="font-size:12.5px;min-height:30px;${k===ids.length?'background:var(--greenbg);color:var(--green);border-color:var(--green)':''}">${n} ${k}/${ids.length}${k===ids.length?' ✓':''}</span>`}).join('');
+  const D=pcD(),own=pcOwned(),FS=PC_FEST.filter(pcFestSee);$('#dx-pcn').textContent=`${own.length} / ${PC.length}・郵戳 ${pcStamps()} 個`;
+  $('#dx-pcset').innerHTML=[...Object.values(PC_SET),...(FS.length?[['節日限定',FS.map(c=>c[0])]]:[])].map(([n,ids])=>{const k=ids.filter(id=>(D[id]||[]).length).length;return`<span class="chip" style="font-size:12.5px;min-height:30px;${k===ids.length?'background:var(--greenbg);color:var(--green);border-color:var(--green)':''}">${n} ${k}/${ids.length}${k===ids.length?' ✓':''}</span>`}).join('');
   $$('[data-dxf=pc] [data-f]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.f===pcF);b.onclick=()=>{pcF=b.dataset.f;renderPcAlbum();$('#dx-pc').scrollLeft=0}});
   const pass=c=>pcF==='all'||(pcF==='own')===!!(D[c[0]]||[]).length,html=L=>L.map(c=>{const ds=D[c[0]]||[];return`<button class="pcthumb" data-pc="${c[0]}" aria-label="${ds.length?esc(c[1]):'尚未收到的明信片'}">${ds.length?pcSvg(c[0],ds):pcSil(c[0])}<span>${ds.length?`${esc(c[1])}・${ds.length} 個郵戳`:'還沒收到'}</span></button>`}).join('');
-  $('#dx-pc').innerHTML=html(PC.filter(pass))||'<div class="small mute">沒有符合的明信片</div>';
-  const FL=PC_FEST.filter(c=>pcFestSee(c)&&pass(c));$('#dx-pcfsec').hidden=!FL.length;$('#dx-pcf').innerHTML=html(FL);
+  $('#dx-pc').innerHTML=html([...PC,...FS].filter(pass))||'<div class="small mute">沒有符合的明信片</div>';
   $$('#dx-pcsec [data-pc]').forEach(b=>b.onclick=()=>pcOpen(b.dataset.pc))}
 function pcOpen(id){const c=PCB[id],ds=pcD()[id]||[],sh=$('#sheet');sh.className='sheet on';
   if(!ds.length){$('#sheet-in').innerHTML=`${pcSil(id)}<p class="small" style="margin-top:12px;line-height:1.6">${c[0]==='yushan'?'集滿雪山、秀姑巒山、南湖大山、北大武山四張明信片後，再登頂一次，就會收到這張限定明信片。':c.fest?c[7]:'完成題組有機會收到；連續 7 天登頂，保證收到一張。'}</p><button class="btn" style="width:100%;margin-top:8px" id="pc-x">好</button>`;$('#pc-x').onclick=()=>sh.className='sheet';return}
@@ -1863,6 +1867,8 @@ const NSK=['academy','jinbang','wuyue','sanjian','angel','alitrain','mingyue'];
 
 /* 版本更新快報：CHANGELOG 新的放最前面；kind:'feat' 功能更新、'fix' 修正與調整 */
 const CHANGELOG=[
+ {v:'2026-12-31.01',d:'12/31',kind:'fix',t:'📮 明信片調整',
+  items:['節日限定明信片和其他明信片放在同一區','當天有還沒收到的節日限定明信片時，首頁會顯示提醒']},
  {v:'2026-12-28.01',d:'12/28',kind:'fix',t:'🔧 排行榜名稱調整',
   items:['還沒取名的夥伴，登入後要先取一個山友名，排行榜就能認出彼此','山友名為 2–10 個字，不能和其他夥伴重複，之後可以在排行榜頁修改']},
  {v:'2026-12-27.02',d:'12/27',kind:'feat',t:'🛋️ 教甄新科目：諮商與輔導！',
@@ -2617,6 +2623,7 @@ function renderHome(){
    scene($('#h-svg'),{p:palette(),t:.19+.63*doneN/7,top:doneN>=7,mail:pcOn()?{n:!!prof.pcNew}:null,gdn:(prof.garden||[]).filter(id=>id&&SPB[id]),flag:!!(d&&d.sets),seed:1,skin:skinOn(),pal:pon?pid:null,sign:`${n} / ${SCH.length+SP.length}`,bubble:pid?(pon?`${SPB[pid][1]}陪你爬山中`:`${SPB[pid][1]}${SPB[pid][7]==='bird'?'回巢休息了':'躲起來了'}・${palNext(pid)} 再出來`):null})}
   {const D=DX(),n=SCH.filter(x=>D.u['s:'+x[0]]).length+SP.filter(x=>D.u[x[0]]).length,toDex=e=>{if(e.type==='keydown'&&e.key!=='Enter')return;e.stopPropagation();go('dex')};
    $$('#h-svg .dexsign,#h-svg .dexbub').forEach(x=>{x.onclick=x.onkeydown=toDex});$$('#h-svg .gdsign').forEach(x=>{x.onclick=x.onkeydown=e=>{if(e.type==='keydown'&&e.key!=='Enter')return;e.stopPropagation();go('garden')}});$$('#h-svg .pcmail').forEach(x=>{x.onclick=x.onkeydown=e=>{if(e.type==='keydown'&&e.key!=='Enter')return;e.stopPropagation();go('dex');setTimeout(()=>{const el=$('#dx-pcsec');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})},120)}});}
+  {const f=$('#h-fest');f.hidden=!pcFestDue();f.onclick=()=>$('[data-start="pro|m"]').scrollIntoView({behavior:'smooth',block:'center'})}
   flushDexQ();if(prof.pcPend)setTimeout(pcPendShow,900);
   $('#week').innerHTML=wk.map((dd,i)=>{const done=prof.days[dd]&&prof.days[dd].sets,lv=!done&&leaveOn(dd);return`<div class="day${dd===t?' today':''}">${dd===t?'今天':names[dow(dd)]}<div style="font-size:11px;opacity:.8">${+dd.slice(5,7)}/${+dd.slice(8)}</div><b>${lv?iceIcon(leaveState(lv)):peakIcon(done,dd===t)}${prof.days[dd]&&prof.days[dd].chm?`<i class="chm">${chMedal(true,16)}</i>`:''}</b></div>`}).join('');
   renderLeaveCard();renderChCard();renderPsub();
