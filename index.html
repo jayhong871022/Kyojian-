@@ -71,6 +71,12 @@ button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-vis
 .scene>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .scene .over{position:absolute;left:22px;top:20px;right:22px;color:var(--st,#22302b);text-shadow:var(--sts,none)}
 .board .big{font-weight:200;font-size:clamp(64px,18vw,92px);line-height:1;letter-spacing:.02em}
+.mrys{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,auto);grid-auto-columns:104px;gap:8px;overflow-x:auto;padding:4px 2px 8px;margin-top:4px}
+.mry{position:relative;min-height:74px;padding:9px 10px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;text-align:left;line-height:1.3}.mry b{display:block;font-size:17px;font-weight:500;white-space:nowrap}.mry b small{font-size:12px;font-weight:400}.mry span{display:block;font-size:12px;color:var(--mute);white-space:nowrap}.mry i{display:block;height:5px;border-radius:9px;background:var(--line);margin-top:6px;overflow:hidden}.mry i>u{display:block;height:100%;background:var(--green)}
+.mry[aria-pressed=true]{border-color:var(--green);background:var(--greenbg)}.mry[aria-pressed=true]::after{content:"✓";position:absolute;right:8px;top:7px;width:18px;height:18px;border-radius:50%;background:var(--green);color:#fff;font-size:12px;line-height:18px;text-align:center}
+.mrst{color:var(--ink);display:flex;gap:12px;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}.mrst b{font-weight:500;font-size:17px}
+#mr-tip{position:fixed;left:50%;top:calc(62px + env(safe-area-inset-top));z-index:40;transform:translateX(-50%);display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100vw - 24px);padding:8px 18px 8px 12px;border-radius:999px;background:#f6d98a;color:#4d3606;border:1.5px solid #e0b04a;box-shadow:0 6px 20px rgba(0,0,0,.18);font-size:15px;font-weight:500;pointer-events:none;animation:sctIn .4s ease-out both}#mr-tip.out{opacity:0;transition:.3s}
+@media (prefers-reduced-motion:reduce){#mr-tip{animation:none}}
 .fest{display:flex;align-items:center;justify-content:center;gap:8px;width:calc(100% - 28px);margin:12px 14px 0;min-height:44px;padding:8px 14px;border-radius:999px;background:#f6d98a;color:#4d3606;border:1.5px solid #e0b04a;font-size:15px;font-weight:500;line-height:1.35}.fest svg{flex:none}.fest[hidden]{display:none}
 .whisper{font-weight:300;letter-spacing:.12em;font-size:15px;opacity:.85;margin-top:6px}
 .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;padding:14px 14px 16px}
@@ -268,6 +274,7 @@ button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-vis
       <div class="mute small">字音字形・詞語・修辭・閱讀理解・寫作</div>
       <div class="types"><button class="btn" data-start="chi|m">選擇題 10 題</button><button class="btn ghost" data-start="chi|e">問答／寫作</button></div>
     </div>
+    <div class="card mcard" id="h-mr"></div>
     <div class="card mcard" id="h-tz">
       <h2>進階挑戰・教甄題</h2>
       <div class="mute small">比教檢更深一點的教甄題，適合想多練的你。答對率和錯題本會和教檢分開記錄。</div>
@@ -718,7 +725,7 @@ body.inquiz nav.tabs{display:none}
 {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const APP_VER='2026-12-31.01';
+const APP_VER='2026-12-31.02';
 const dc=x=>x==null?x:JSON.parse(JSON.stringify(x));
 const SUBJ={E:'教育理念與實務',D:'青少年發展與輔導',C:'課程教學與評量',L:'國語文能力測驗',T:'進階挑戰・教甄題'};
 const SHORT={E:'教育理念',D:'青少年發展',C:'課程教學',L:'國語文',T:'教甄'};
@@ -729,6 +736,7 @@ const TIERS=[['青銅','#b07a4a'],['白銀','#9aa7b0'],['黃金','#d9a53a'],['�
 const STEPS=[300,500,800,1200,1700,2300];
 const LEVELS=TIERS.map((t,i)=>[STEPS.slice(0,i).reduce((a,b)=>a+b,0),t[0],t[1]]);
 const BADGES=[
+ ['mara','刷題馬拉松','刷題馬拉松單次連續刷題：20／50／100／150／200 題'],
  ['first','第一步','完成第一組 10 題'],['perfect','零失誤','一組全部答對：1／5／15／30 組'],['streakT','連勝之路','最長連勝天數：7／30／60／90／120 天'],
  ['qT','刷題里程','累計作答教檢題：100／500／1000／1500 題，最高階＝教檢題庫總題數'],
  ['chT','任務達人','累計每日挑戰獎牌：10／30／60／90／120 面'],['chRun','金牌連線','每日挑戰連續過關（請假日不中斷）：3／7／14／30／60 天'],['chMon','全勤月','一整個月每天都完成每日挑戰（請假日除外）：1／2／3／4／5 個月'],['chAm','晨間打卡','中午 12 點前完成每日挑戰：10／20／30 天'],['chAll','任務收藏家','9 種每日挑戰都完成過'],
@@ -764,6 +772,7 @@ const BTIER={year:{cnt:()=>yearProg().filter(y=>y.d>=y.n).length,unit:'年',step
  schol:{cnt:schCnt,unit:'張',steps:()=>[[10,'銅','#d8a06a'],[20,'銀','#c9d1d8'],[45,'金','#f0cf5a'],[SCH.length,'鑽石','#a8e0f4']]},
  tzQ:{cnt:()=>tzDone(),unit:'題',steps:()=>T5(50,150,300,500,Math.max(627,BANKT.length))},
  tzP:{cnt:()=>TZP().perf||0,unit:'組',steps:()=>T4(1,5,15,30)},
+ mara:{cnt:()=>prof.mrBest||0,unit:'題',steps:()=>T5(20,50,100,150,200)},
  tzD:{cnt:()=>Object.values(prof.days||{}).filter(v=>v&&v.ts&&v.ks).length,unit:'天',steps:()=>T3(7,30,60)}};
 const T3=(a,b,c)=>[[a,'銅','#d8a06a'],[b,'銀','#c9d1d8'],[c,'金','#f0cf5a']],T4=(a,b,c,d)=>[...T3(a,b,c),[d,'鑽石','#a8e0f4']],T5=(a,b,c,d,e)=>[...T3(a,b,c),[d,'翡翠','#7fd0b0'],[e,'鑽石','#a8e0f4']];
 function weekendBest(){const D=prof.days||{};let run=0,prev=null,best=0;for(const k of Object.keys(D).sort()){if(!(D[k].sets&&new Date(k+'T00:00:00Z').getUTCDay()===6))continue;const su=D[addDays(k,1)];if(!(su&&su.sets))continue;run=prev&&addDays(prev,7)===k?run+1:1;prev=k;if(run>best)best=run}return best}
@@ -782,7 +791,7 @@ function badgeCheck(){const P=prof,D=P.days||{},t=today();pcGate();chBadges();mo
   {let c=0;for(let i=1;i<=30;i++){const v=D[addDays(EXAM,-i)];if(v)c+=v.c||0}if(c>=500)award('final30')}
   if(t>=addDays(EXAM,-7)&&t<=EXAM&&P.bookEver&&!inBook().length)award('finalClear');
   if((P.repOK||0)>=3)award('reporter3');
-  tierCheck('year');tierCheck('schol');for(const k of['tzQ','tzP','tzD'])tierCheck(k);tierCheck('top3');tierCheck('streakT');tierCheck('qT');tierCheck('noteT');for(const k of['perfect','essay8','run30','steady5','weekend4','early20','review100','comeback','reporter3','bal100'])tierCheck(k)}
+  tierCheck('year');tierCheck('mara');tierCheck('schol');for(const k of['tzQ','tzP','tzD'])tierCheck(k);tierCheck('top3');tierCheck('streakT');tierCheck('qT');tierCheck('noteT');for(const k of['perfect','essay8','run30','steady5','weekend4','early20','review100','comeback','reporter3','bal100'])tierCheck(k)}
 async function repCheck(){if(!db||!uid)return;try{const r=await db.collection('reports').orderBy('at','desc').limit(500).get();const n=r.docs.map(d=>dc(d.data())).filter(x=>x.by===uid&&x.open===false&&FIXES[x.qid]&&(x.changed||(x.kind==='del'&&FIXES[x.qid].del))).length;if(n!==(prof.repOK||0)){prof.repOK=n;if(n>=3)award('reporter3');saveProf()}}catch{}}
 const TZ=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'});
 const today=()=>{const p={};for(const x of TZ.formatToParts(new Date()))p[x.type]=x.value;return`${p.year}-${String(p.month).padStart(2,'0')}-${String(p.day).padStart(2,'0')}`};
@@ -823,7 +832,7 @@ let dirty=false,lastSaveAt='',srvDays=null;
 /* 多裝置合併（2026-12-25）：pBase 是上次和雲端一致時的紀錄；另一台新增的量＝雲端−pBase，加進這台，而不是整個蓋掉 */
 let pBase={};
 const pCopy=o=>JSON.parse(JSON.stringify(o||{}));
-const PM_CNT=['total','subj','topic','tz','cbN','e8N','earlySets','perfN','revC','notes'],PM_DAY=['n','c','en','es','sets','xp','mk','nt','qc','qv','qh','qE','qD','qC','qa','qm','tn','tc','ts','ks'],PM_MAX=['mcBest','stBest','lastSet','pcTopN'],PM_OWN=new Set([...PM_CNT,...PM_MAX,'xp','dz','badges','skins','badgeT','pcTop','bookEver','seenNews','days','leaves','dex']);
+const PM_CNT=['total','subj','topic','tz','cbN','e8N','earlySets','perfN','revC','notes','mrN','mrS'],PM_DAY=['n','c','en','es','sets','xp','mk','nt','qc','qv','qh','qE','qD','qC','qa','qm','tn','tc','ts','ks'],PM_MAX=['mcBest','stBest','lastSet','pcTopN','mrBest'],PM_OWN=new Set([...PM_CNT,...PM_MAX,'xp','dz','badges','skins','badgeT','pcTop','bookEver','seenNews','days','leaves','dex','mrP','mrD']);
 function pmAdd(L,B,R,k){const v=R[k];if(typeof v==='number'){const b=+B[k]||0;if(v>b){L[k]=(+L[k]||0)+v-b;B[k]=v}}else if(v&&typeof v==='object'&&!Array.isArray(v)){if(!L[k]||typeof L[k]!=='object')L[k]={};if(!B[k]||typeof B[k]!=='object')B[k]={};for(const j of Object.keys(v))pmAdd(L[k],B[k],v,j)}}
 function mergeProf(r,idle){const P=prof,B=pBase;
   /* 每日累計 */B.days=B.days||{};for(const[d,v]of Object.entries(r.days||{})){if(!v||typeof v!=='object')continue;const l=P.days[d],b=B.days[d]=B.days[d]||{};for(const f of PM_DAY)if(l)pmAdd(l,b,v,f);else if((v[f]||0)>(b[f]||0))b[f]=v[f]}
@@ -838,6 +847,8 @@ function mergeProf(r,idle){const P=prof,B=pBase;
   for(const k of PM_MAX)if((r[k]||0)>(P[k]||0))P[k]=r[k];
   if((r.pcTop||'')>(P.pcTop||''))P.pcTop=r.pcTop;if(r.bookEver)P.bookEver=true;
   for(const g of['badges','skins'])if(r[g]){P[g]=P[g]||{};for(const[k,v]of Object.entries(r[g]))if(!P[g][k]||v<P[g][k])P[g][k]=v}
+  if(r.mrP){P.mrP=P.mrP||{};for(const[k,v]of Object.entries(r.mrP)){const l=P.mrP[k];if(!l||(v.u||0)>(l.u||0)){const live=quiz&&quiz.mara&&l;if(!live)P.mrP[k]={...v,d:Math.max(v.d||0,(l&&l.d)||0)}}}}
+  if(r.mrD){P.mrD=P.mrD||{};for(const[k,v]of Object.entries(r.mrD))if(!P.mrD[k]||v<P.mrD[k])P.mrD[k]=v}
   if(r.badgeT){P.badgeT=P.badgeT||{};for(const[k,v]of Object.entries(r.badgeT))if(v>(P.badgeT[k]??-1))P.badgeT[k]=v}
   if(Array.isArray(r.seenNews))P.seenNews=[...new Set([...(P.seenNews||[]),...r.seenNews])];
   /* 其他設定：這台沒改過就採用雲端的 */
@@ -1187,15 +1198,16 @@ function pickReview(filter){
 function startQuiz(qs,label,kind,makeup){
   if(!qs.length){toastMsg('這個範圍目前沒有題目。');return}
   quiz={qs,i:0,hearts:5,right:0,xp:0,base:0,label,kind,makeup:makeup||null,essayScores:[],newBadges:[],firstToday:!(prof.days[today()]&&prof.days[today()].sets)};
-  document.body.classList.add('inquiz');show('quiz');prefetch(qs);drawQ();
+  document.body.classList.add('inquiz');show('quiz');prefetch(kind==='mara'?qs.slice(0,12):qs);if(kind!=='mara')drawQ();
 }
 function toastMsg(t){const s=$('#sheet');s.className='sheet on';$('#sheet-in').innerHTML=`<h3 class="disp">${esc(t)}</h3><button class="btn" style="width:100%;margin-top:12px" id="sh-ok">好</button>`;$('#sh-ok').onclick=()=>s.className='sheet'}
-function hearts(){return Array.from({length:5},(_,i)=>`<svg width="20" height="18" viewBox="0 0 20 18" aria-hidden="true"><path d="M10 17S1 11 1 5.5A4.5 4.5 0 0 1 10 3a4.5 4.5 0 0 1 9 2.5C19 11 10 17 10 17z" fill="${i<quiz.hearts?'currentColor':'var(--line)'}"/></svg>`).join('')+`<span style="margin-left:4px">${quiz.hearts}</span>`}
+function hearts(){if(quiz.mara){const M=quiz.mara;return`<span class="mrst"><span><b>${M.n}</b> 題</span><span><b>${M.n?pct(quiz.right,M.n):0}</b>%</span><span style="color:var(--green)">+<b>${M.xp}</b></span></span>`}return Array.from({length:5},(_,i)=>`<svg width="20" height="18" viewBox="0 0 20 18" aria-hidden="true"><path d="M10 17S1 11 1 5.5A4.5 4.5 0 0 1 10 3a4.5 4.5 0 0 1 9 2.5C19 11 10 17 10 17z" fill="${i<quiz.hearts?'currentColor':'var(--line)'}"/></svg>`).join('')+`<span style="margin-left:4px">${quiz.hearts}</span>`}
 function drawQ(){
   const q=quiz.qs[quiz.i];quiz.qStart=Date.now();
   $('#q-bar').style.width=(quiz.i/quiz.qs.length*100)+'%';$('#q-hiker').style.left=(quiz.i/quiz.qs.length*100)+'%';
   $('#q-hearts').innerHTML=hearts();
-  {const sch=String(quiz.kind||'').startsWith('sch|');$('#q-meta').innerHTML=`${quiz.i+1} / ${quiz.qs.length}・${sch?`<span class="tag${isT(q)?' tzt':''}" style="margin:0 2px">${esc(yTag(q))}</span>・${esc(isT(q)?q.k:SHORT[q.s])}`:isT(q)?`教甄・${esc(q.k)}`:`${SHORT[q.s]}・${esc(yTag(q))}`}・${esc((q.g||[]).join('、'))}`}
+  if(quiz.mara){const w=quiz.mara.n%10*10+'%';$('#q-bar').style.width=w;$('#q-hiker').style.left=w}
+  {const sch=String(quiz.kind||'').startsWith('sch|');const mr=quiz.mara&&maraPos(q);$('#q-meta').innerHTML=mr?`<span class="tag" style="margin:0 6px 0 0">${mrLab(q.y)}</span>${SHORT[q.s]}・第 ${quiz.mara.rnd?mr[0]:`${mr[0]} / ${mr[1]}`} 題・${esc((q.g||[]).join('、'))}`:`${quiz.i+1} / ${quiz.qs.length}・${sch?`<span class="tag${isT(q)?' tzt':''}" style="margin:0 2px">${esc(yTag(q))}</span>・${esc(isT(q)?q.k:SHORT[q.s])}`:isT(q)?`教甄・${esc(q.k)}`:`${SHORT[q.s]}・${esc(yTag(q))}`}・${esc((q.g||[]).join('、'))}`}
   const ctx=q.c?`<div class="ctx${q.c.length>260?' fold':''}" id="q-ctx">${esc(q.c)}</div>${q.c.length>260?'<button class="chip" id="q-more" style="margin:-4px 0 12px">展開全文</button>':''}`:'';
   if(q.t==='m'){
     const fixed=q.o.some(o=>/以上|皆是|皆非|皆對|皆錯|選項|[A-E][、與和及]|\([A-E]\)|^[A-E]$/.test(o));
@@ -1221,7 +1233,8 @@ function answerMC(k){
   record(q,ok,null);tone(ok);
   const bx=ok?bonusXP(10,true):null;
   {const dx=DX();if(ok&&bx.fast){dx.fr=(dx.fr||0)+1;if(dx.fr>=5)unlockSp('marten')}else dx.fr=0}
-  if(ok){quiz.right++;quiz.xp+=bx.xp;quiz.base+=10;if(!quiz.makeup)plusXP(bx.xp)}else{quiz.hearts=Math.max(0,quiz.hearts-1);$('#q-body').classList.add('shake');setTimeout(()=>$('#q-body').classList.remove('shake'),600)}
+  if(ok){quiz.right++;quiz.xp+=bx.xp;quiz.base+=10;if(!quiz.makeup)plusXP(bx.xp);if(quiz.mara)addXP(bx.xp)}else{quiz.hearts=Math.max(0,quiz.hearts-1);$('#q-body').classList.add('shake');setTimeout(()=>$('#q-body').classList.remove('shake'),600)}
+  if(quiz.mara)maraTick(ok);
   $('#q-hearts').innerHTML=hearts();
   const s=$('#sheet');s.className='sheet on '+(ok?'ok':'bad');
   const disp=L=>LETTERS[quiz.ord.indexOf(LETTERS.indexOf(L))];
@@ -1353,13 +1366,97 @@ function next(){
   if(quiz.i<quiz.qs.length){drawQ();return}
   finishQuiz();
 }
-function finishQuiz(){
+/* ---------- 刷題馬拉松：選年度，照題號一直刷，隨時退出 ---------- */
+/* prof.mrP['114|E']={i:下一題,d:刷完幾次,u:更新時間}；mrD 四科都刷完的年度；mrN 累計題數；mrS 累計補給站；mrBest 單次最多 */
+const MRS=['E','D','C','L'],MR_SKIP=['107'],mrNo=q=>+q.id.split('-').pop()||0;let _mrQ=null,_mrB=null;
+const mrLab=y=>{const[a,b]=String(y).split('-');return a+' 年'+(b?`<small>${b==='1'?'第一次':'第二次'}</small>`:'')},mrTx=y=>mrLab(y).replace(/<small>/,'').replace('</small>','');
+function mrQ(){if(_mrQ&&_mrB===BANK)return _mrQ;const m={};for(const q of BANK)if(q.t==='m'&&q.y&&!MR_SKIP.includes(String(q.y))&&MRS.includes(q.s))(m[q.y+'|'+q.s]=m[q.y+'|'+q.s]||[]).push(q);for(const k in m)m[k].sort((a,b)=>mrNo(a)-mrNo(b));_mrB=BANK;return _mrQ=m}
+const mrYears=()=>[...new Set(Object.keys(mrQ()).map(k=>k.split('|')[0]))].sort((a,b)=>{const[x,p=0]=a.split('-').map(Number),[y,q=0]=b.split('-').map(Number);return y-x||q-p});
+const mrP=k=>(prof.mrP||{})[k]||{i:0,d:0};
+const mrSel=()=>{const Y=mrYears();return(prof.mrY||[]).filter(y=>Y.includes(y)).sort((a,b)=>Y.indexOf(a)-Y.indexOf(b))},mrSub=()=>MRS.includes(prof.mrSb)?prof.mrSb:'all';
+const mrKeys=(ys,sb)=>ys.flatMap(y=>(sb==='all'?MRS:[sb]).map(s=>y+'|'+s)).filter(k=>mrQ()[k]);
+const mrStat=ks=>ks.reduce((a,k)=>{const n=mrQ()[k].length;a.n+=n;a.i+=Math.min(n,mrP(k).i);return a},{n:0,i:0});
+function maraPos(q){const L=mrQ()[q.y+'|'+q.s]||[];return[L.indexOf(q)+1,L.length]}
+const mrNext=ks=>{const k=ks.find(k=>mrP(k).i<mrQ()[k].length);if(!k)return null;const[y,s]=k.split('|');return{y,s,no:mrP(k).i+1}};
+/* 全部年份隨機（不含國語文，Jay 12-31 指定）：prof.mrR[科目]={s:種子,i:出到第幾題}，同一輪每題只出一次，出完重新洗牌 */
+const mrMode=()=>prof.mrM==='r'?'r':'y',MRR=['E','D','C'],mrSubR=()=>MRR.includes(prof.mrSr)?prof.mrSr:'all',mrRk=()=>mrKeys(mrYears(),mrSubR()).filter(k=>MRR.includes(k.split('|')[1])),mrRl=b=>b==='all'?'教育專業三科':SHORT[b],mrRn=()=>mrRk().reduce((a,k)=>a+mrQ()[k].length,0),mrRi=()=>Math.min(((prof.mrR||{})[mrSubR()]||{i:0}).i,mrRn());
+const mrMix=h=>{h^=h>>>16;h=Math.imul(h,0x85ebca6b);h^=h>>>13;h=Math.imul(h,0xc2b2ae35);return(h^h>>>16)>>>0};/* 打散相近的雜湊值，避免同一份考卷的題目擠在一起 */
+function mrDeck(re){const R=prof.mrR=prof.mrR||{},b=mrSubR();if(re||!R[b]||R[b].i>=mrRn())R[b]={s:Math.random().toString(36).slice(2,10),i:0};
+  return mrRk().flatMap(k=>mrQ()[k]).map(q=>[mrMix(chHash(R[b].s+q.id)),q]).sort((a,c)=>a[0]-c[0]||(a[1].id<c[1].id?-1:1)).map(x=>x[1])}
+const mrSeg=(id,m)=>`<div class="subseg" id="${id}" role="group" aria-label="出題方式" style="grid-template-columns:1fr 1fr">${[['y','照年度'],['r','全部年份隨機']].map(([k,t])=>`<button data-md="${k}" aria-pressed="${m===k}" style="font-size:15px">${t}</button>`).join('')}</div>`;
+const mrTent=(w=22)=>`<svg width="${w}" height="${w*.8}" viewBox="0 0 24 19" aria-hidden="true"><path d="M2 18L10 3L13.6 18Z" fill="#a9553c"/><path d="M10 3L22.6 16.4L13.6 18Z" fill="#cf7a52"/><path d="M6.4 18L9.4 8.4L11.6 18Z" fill="#fff0c4"/><path d="M10 3.4V.8" stroke="#5a4030" stroke-width="1.2" stroke-linecap="round"/></svg>`;
+function renderMara(){const b=$('#h-mr');if(!b)return;const H=`<h2 style="display:flex;align-items:center;gap:8px">刷題馬拉松${mrTent(26)}</h2>`,seg=()=>$$('#mr-md [data-md]').forEach(x=>x.onclick=()=>{if(mrMode()===x.dataset.md)return;prof.mrM=x.dataset.md;saveProf();renderMara()});
+  if(mrMode()==='r'){const n=mrRn(),i=mrRi(),end=n&&i>=n;
+    b.innerHTML=H+`<div class="mute small">94–115 年教育專業科目混在一起出，想停就停。</div>${mrSeg('mr-md','r')}${i?`<div class="bar" style="margin:14px 0 6px"><i style="width:${i/n*100}%;background:var(--green)"></i></div>`:'<div style="height:10px"></div>'}<div class="small mute">${mrRl(mrSubR())}・${end?`${n.toLocaleString()} 題都出過一輪了！`:`已刷 ${i.toLocaleString()} / ${n.toLocaleString()} 題`}</div><div class="types"><button class="btn" id="mr-go">${end?'重新洗牌':i?'繼續':'開始'}</button><button class="btn ghost" id="mr-pick">選科目</button></div>`;
+    seg();$('#mr-go').onclick=()=>maraStart();$('#mr-pick').onclick=()=>maraPick();return}
+  const ys=mrSel(),ks=mrKeys(ys,mrSub()),st=mrStat(ks),nx=mrNext(ks),go=ys.length&&st.i>0;
+  b.innerHTML=H+`<div class="mute small">${ys.length?`${ys.length>2?`${mrTx(ys[0])}等 ${ys.length} 個年度`:ys.map(mrTx).join('、')}・${mrSub()==='all'?'全部科目':SHORT[mrSub()]}`:'選好年度，照題號一直刷下去，不限題數，想停就停。'}</div>${mrSeg('mr-md','y')}${ys.length?`<div class="bar" style="margin:14px 0 6px"><i style="width:${st.n?st.i/st.n*100:0}%;background:var(--green)"></i></div><div class="small mute">${nx?`已刷 ${st.i} / ${st.n} 題<br>下一題：${mrTx(nx.y)}${SHORT[nx.s]}第 ${nx.no} 題`:`${st.n} 題全部刷完了！可以再刷一次或換年度`}</div>`:''}<div class="types">${ys.length?`<button class="btn" id="mr-go">${nx?(go?'繼續':'開始'):'再刷一次'}</button><button class="btn ghost" id="mr-pick">換年度</button>`:'<button class="btn" id="mr-pick" style="grid-column:1/3">選年度開始</button>'}</div>`;
+  seg();$('#mr-pick').onclick=()=>maraPick();if($('#mr-go'))$('#mr-go').onclick=()=>maraStart()}
+const mrSubs=(sb,rnd)=>`<div class="subseg" role="group" aria-label="選擇科目" style="grid-template-columns:repeat(${rnd?4:5},minmax(0,1fr))">${[['all',rnd?'三科混合':'全部'],['E','教育理念'],['D','發展輔導'],['C','課程教學'],['L','國語文']].slice(0,rnd?4:5).map(([k,t])=>`<button data-sb="${k}" aria-pressed="${sb===k}">${t}</button>`).join('')}</div>`;
+function maraPickR(){const sh=$('#sheet');sh.className='sheet on';const n=mrRn(),i=mrRi(),mid=i&&i<n;
+  $('#sheet-in').innerHTML=`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h3 class="disp" style="margin:0">全部年份隨機</h3><button class="chip" id="mp-x" aria-label="關閉">✕</button></div>${mrSubs(mrSubR(),1)}<div class="small" style="margin:12px 0;min-height:3.2em">共 ${n.toLocaleString()} 題${i?`，已刷 ${i.toLocaleString()} 題`:''}<br><span class="mute">每題出過一次，才會重新洗牌再出</span></div><div class="row" style="flex-wrap:nowrap">${mid?'<button class="btn ghost" id="mp-re" style="flex:1">重新洗牌</button>':''}<button class="btn" id="mp-go" style="flex:1.4">${mid?'接著刷':'出發'}</button></div>`;
+  $$('#sheet-in [data-sb]').forEach(b=>b.onclick=()=>{prof.mrSr=b.dataset.sb;saveProf();renderMara();maraPickR()});$('#mp-x').onclick=()=>{sh.className='sheet'};$('#mp-go').onclick=()=>{sh.className='sheet';maraStart()};if(mid)$('#mp-re').onclick=()=>{sh.className='sheet';maraStart(true)}}
+function maraPick(){if(mrMode()==='r'){maraPickR();return}const sh=$('#sheet');sh.className='sheet on';let ys=new Set(mrSel()),sb=mrSub(),sx=0;
+  const draw=()=>{const Y=mrYears(),sel=Y.filter(y=>ys.has(y)),ks=mrKeys(sel,sb),st=mrStat(ks),nx=mrNext(ks);
+    $('#sheet-in').innerHTML=`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h3 class="disp" style="margin:0">選擇年度</h3><button class="chip" id="mp-x" aria-label="關閉">✕</button></div>
+    <div class="row" style="gap:8px;margin-top:8px"><button class="chip" id="mp-5">近 5 年</button><button class="chip" id="mp-a">${sel.length===Y.length?'全部取消':'全選'}</button><span class="small mute">可以選好幾年</span></div>
+    <div class="mrys" id="mp-ys">${Y.map(y=>{const a=mrStat(mrKeys([y],sb));return`<button class="mry" data-y="${y}" aria-pressed="${ys.has(y)}"><b>${mrLab(y)}</b><span>${a.i>=a.n?'✓ 刷完了':`${a.i} / ${a.n} 題`}</span><i><u style="width:${a.i/a.n*100}%"></u></i></button>`}).join('')}</div><div class="small mute" style="text-align:center">← 左右滑動看更多 →</div>
+    ${mrSubs(sb)}
+    <div class="small" style="margin:12px 0;min-height:3.2em">${sel.length?`已選 ${sel.length} 個年度，共 ${st.n} 題${st.i?`，已刷 ${st.i} 題`:''}<br><span class="mute">${nx?`從 ${mrTx(nx.y)}${SHORT[nx.s]}第 ${nx.no} 題開始`:'全部刷完了，會從第 1 題重新開始'}</span>`:'<span class="mute">先點選想刷的年度</span>'}</div>
+    <div class="row" style="flex-wrap:nowrap">${st.i&&nx?'<button class="btn ghost" id="mp-re" style="flex:1">從頭開始</button>':''}<button class="btn" id="mp-go" style="flex:1.4"${sel.length?'':' disabled'}>${st.i&&nx?'接著刷':'出發'}</button></div>`;
+    const box=$('#mp-ys');box.scrollLeft=sx;box.onscroll=()=>{sx=box.scrollLeft};
+    $$('#mp-ys [data-y]').forEach(b=>b.onclick=()=>{const y=b.dataset.y;ys.has(y)?ys.delete(y):ys.add(y);draw()});$$('#sheet-in [data-sb]').forEach(b=>b.onclick=()=>{sb=b.dataset.sb;draw()});
+    $('#mp-5').onclick=()=>{ys=new Set(Y.slice(0,5));draw()};$('#mp-a').onclick=()=>{ys=new Set(sel.length===Y.length?[]:Y);draw()};$('#mp-x').onclick=()=>{sh.className='sheet'};
+    const save=()=>{prof.mrY=sel;prof.mrSb=sb;sh.className='sheet'};
+    $('#mp-go').onclick=()=>{save();maraStart()};if($('#mp-re'))$('#mp-re').onclick=()=>{save();maraStart(true)}};draw()}
+function maraStart(re){if(mrMode()==='r'){const D=mrDeck(re);startQuiz(D.slice(mrRi()),'刷題馬拉松・隨機','mara');if(!quiz)return;quiz.mara={n:0,xp:0,st:0,sr:0,pc:[],lv:level(prof.xp).i,done:[],rnd:mrSubR()};saveProf();drawQ();return}
+  const ks=mrKeys(mrSel(),mrSub());if(!ks.length){maraPick();return}
+  prof.mrP=prof.mrP||{};if(re||!mrNext(ks))for(const k of ks)prof.mrP[k]={...mrP(k),i:0,u:Date.now()};
+  const qs=ks.flatMap(k=>mrQ()[k].slice(mrP(k).i));startQuiz(qs,'刷題馬拉松','mara');if(!quiz)return;
+  quiz.mara={n:0,xp:0,st:0,sr:0,pc:[],lv:level(prof.xp).i,done:[]};saveProf();drawQ()}
+function maraXP(v,tx,sub){addXP(v);quiz.mara.xp+=v;xlog('set',v,tx,sub)}
+function maraTick(ok){const M=quiz.mara,q=quiz.qs[quiz.i],k=q.y+'|'+q.s,P=prof.mrP=prof.mrP||{},p=M.rnd?null:P[k]=P[k]||{i:0,d:0},gain=quiz.xp-(M.ax||0);
+  M.ax=quiz.xp;M.xp+=gain;M.sx=(M.sx||0)+gain;M.n++;if(ok)M.sr++;if(p){p.i++;p.u=Date.now()}else prof.mrR[M.rnd].i++;prof.mrN=(prof.mrN||0)+1;prof.mrBest=Math.max(prof.mrBest||0,M.n);
+  if(M.n===30)unlockSp('hare');tierCheck('mara');
+  if(M.n%10===0)maraStation();
+  if(p&&p.i>=mrQ()[k].length){p.d=(p.d||0)+1;const nm=`${mrTx(q.y)}・${SHORT[q.s]}`;let v=0;if(p.d===1){maraXP(50,`刷完 ${nm}`,'馬拉松首次刷完一科');v=50}unlockSp('vine');M.done.push([nm,v]);
+    if(!(prof.mrD||{})[q.y]&&MRS.every(s=>!mrQ()[q.y+'|'+s]||mrP(q.y+'|'+s).d>0)){(prof.mrD=prof.mrD||{})[q.y]=today();maraXP(200,`刷完 ${mrTx(q.y)}四科`,'馬拉松首次刷完一整年');M.done.push([`${mrTx(q.y)}四科全部`,200]);skinCheck()}
+    maraTip(`刷完 ${nm}${v?`・+${v} XP`:''}`)}
+  saveProf()}
+/* 補給站：借用一般題組的結算，把這 10 題當成一組 */
+function maraStation(){const Q=quiz,M=Q.mara;M.st++;prof.mrS=(prof.mrS||0)+1;if(prof.mrS>=30)unlockSp('crow');
+  xlog('set',M.sx,`刷題馬拉松（第 ${M.n-9}–${M.n} 題）`,'答題');M.sx=0;
+  quiz={...Q,mara:null,qs:Q.qs.slice(Q.i-9,Q.i+1),right:M.sr,xp:0,base:Q.base-(M.b0||0),makeup:null,label:'刷題馬拉松'};
+  const r=settleSet(M.st);Q.dexEv=quiz.dexEv;Q.newBadges=quiz.newBadges;Q.chDone=quiz.chDone;quiz=Q;
+  M.b0=Q.base;M.sr=0;Q.hearts=5;Q.w5=0;M.xp+=r.gained;M.pc.push(...r.pcG);maraTip(`第 ${M.st} 個補給站・+${r.gained} XP`);prefetch(Q.qs.slice(Q.i+1,Q.i+13))}
+function maraTip(t){$('#mr-tip')?.remove();const e=document.createElement('div');e.id='mr-tip';e.setAttribute('role','status');e.innerHTML=mrTent(26)+`<span>${esc(t)}</span>`;document.body.appendChild(e);setTimeout(()=>{e.classList.add('out');setTimeout(()=>e.remove(),320)},2400)}
+function maraQuit(){const s=$('#sheet'),M=quiz.mara;if(!M.n){s.className='sheet';quiz=null;document.body.classList.remove('inquiz');go('home');return}
+  const back=s.className,html=$('#sheet-in');const keep=back.includes('on')?[...html.childNodes]:null;s.className='sheet on';const box=document.createElement('div');
+  box.innerHTML=`<h3 class="disp">先休息一下？</h3><p>這次刷了 <b>${M.n}</b> 題，<b>+${M.xp} XP</b> 已經入帳。下次會從這裡接著刷。</p>${M.n%10?`<p class="small mute">再 ${10-M.n%10} 題就到下一個補給站。</p>`:''}<div class="row" style="flex-wrap:nowrap"><button class="btn ghost" id="mq-no" style="flex:1">繼續刷</button><button class="btn" id="mq-yes" style="flex:1">結束並結算</button></div>`;
+  html.replaceChildren(box);$('#mq-no').onclick=()=>{if(keep){html.replaceChildren(...keep);s.className=back}else s.className='sheet'};$('#mq-yes').onclick=()=>{s.className='sheet';maraEnd()}}
+function maraEnd(){const M=quiz.mara,lvUp=level(prof.xp).i>M.lv;if(M.sx)xlog('set',M.sx,`刷題馬拉松（最後 ${M.n%10} 題）`,'答題');
+  if(M.n%10){prof.lastSet=Date.now();const g=pcPendTake();if(g)M.pc.push(g);skinCheck();badgeCheck()}saveProf();
+  const ks=M.rnd?[]:[...new Set(quiz.qs.slice(0,M.n).map(q=>q.y+'|'+q.s))].slice(0,4);
+  $('#r-body').innerHTML=`<div class="rscene"><svg id="r-svg" aria-hidden="true"></svg><div class="over"><div class="small" style="letter-spacing:.14em;opacity:.85">刷題馬拉松${M.rnd?'・隨機':''}</div><h1 style="color:inherit">一口氣 ${M.n} 題</h1><div class="whisper">${M.st?`經過 ${M.st} 個補給站`:'下次再往前走一點'}</div></div></div>
+  <div class="tiles"><div class="tile"><b>+${M.xp}</b><span class="small mute">經驗值</span></div><div class="tile"><b>${pct(quiz.right,M.n)}%</b><span class="small mute">答對率</span></div><div class="tile"><b>${quiz.right}</b><span class="small mute">答對題數</span></div></div>
+  ${M.done.map(([n,v])=>`<div class="badge" style="background:var(--greenbg);color:var(--ink)">${mrTent(40)}<div>刷完 ${esc(n)}<div class="small" style="font-weight:400">${v?`首次完成・+${v} XP`:'又完成一次'}</div></div></div>`).join('')}
+  <div class="card" style="text-align:left;margin-top:12px">${(M.rnd?[0]:ks).map(k=>{const[y,s]=k?k.split('|'):[],n=k?mrQ()[k].length:mrRn(),i=k?mrP(k).i:mrRi();return`<div class="row small" style="justify-content:space-between;flex-wrap:nowrap;margin-top:6px"><span>${k?`${mrTx(y)}・${SHORT[s]}`:`全部年份隨機・${mrRl(M.rnd)}`}</span><span class="mute">${i.toLocaleString()} / ${n.toLocaleString()}</span></div><div class="bar" style="height:7px;margin:4px 0 8px"><i style="width:${i/n*100}%;background:var(--green)"></i></div>`}).join('')}</div>
+  ${lvUp?`<div class="badge" style="background:${level(prof.xp).color};color:#fff">${gem('#fff',36)}<div>升級到「${esc(level(prof.xp).name)}」！</div></div>`:''}
+  ${badgeRows()}${quiz.chDone?`<div class="badge">${chMedal(true)}<div>完成每日挑戰・+${CH_XP} XP<div class="small" style="font-weight:400">${esc(quiz.chDone)}</div></div></div>`:''}
+  ${dexResult(quiz.dexEv)}
+  <button class="btn" id="r-home" style="width:100%;margin-top:24px">回到首頁</button><button class="btn ghost" id="r-again" style="width:100%;margin-top:12px">再接著刷</button>`;
+  const pcG=M.pc,enN=(quiz.dexEv||[]).filter(e=>e.k==='sp').map(e=>e.id),scL=schGain(quiz.schSt,quiz.dexEv);quiz=null;document.body.classList.remove('inquiz');show('result');scrollTo(0,0);
+  {const pid=palId();scene($('#r-svg'),{p:palette(),t:.93,flag:true,seed:2,tall:true,skin:skinOn(),pal:pid&&palActive(pid)?pid:null})}
+  bindDexResult();if(enN.length||pcG.length)setTimeout(()=>spShow(enN,{done:()=>pcShowGet(pcG)}),enN.length?500:700);if(scL.length)setTimeout(()=>schToast(scL),1000);
+  $('#r-home').onclick=()=>go('home');$('#r-again').onclick=()=>maraStart()}
+const badgeRows=()=>`${quiz.newBadges.map(id=>{const b=BADGES.find(x=>x[0]===id);if(!b)return'';const T=BTIER[id]&&tierOf(id);return T&&T.cur?`<div class="badge">${medal(true,T.cur[2])}<div>${T.i>0?'徽章升級':'獲得徽章'}：${esc(b[1])}・${T.cur[1]}<div class="small" style="font-weight:400">已達成 ${T.c} ${BTIER[id].unit}${T.nx?`・下一階「${T.nx[1]}」需要 ${T.nx[0]} ${BTIER[id].unit}`:'・已達最高階'}</div></div></div>`:`<div class="badge">${medal(true)}<div>獲得徽章：${esc(b[1])}<div class="small" style="font-weight:400">${esc(b[2])}</div></div></div>`}).join('')}`;
+function settleSet(st0){
   const t=today(),d=prof.days[t]=prof.days[t]||{n:0,c:0,en:0,es:0,sets:0};
   const mk=quiz.makeup?(prof.leaves||[]).find(L=>L.id===quiz.makeup):null;
   if(mk){d.mk=(d.mk||0)+1;mk.made=(mk.made||0)+1}else{d.sets++;{const nt=quiz.qs.filter(isT).length;if(nt===quiz.qs.length)d.ts=(d.ts||0)+1;else if(nt*2<=quiz.qs.length)d.ks=(d.ks||0)+1}if(quiz.hearts>=3)d.qh=(d.qh||0)+1;if(quiz.right/quiz.qs.length>=.7)d.qa=(d.qa||0)+1;if(quiz.qs.every(q=>q.t==='m'))d.qm=(d.qm||0)+1;chCheck()}
   prof.lastSet=Date.now();prof.decayApplied=0;
   const bonus=20,hb=quiz.hearts*0.1,heartXP=mk?0:Math.round((quiz.base+bonus)*hb),gained=mk?0:quiz.xp+bonus+heartXP;
-  const before=level(prof.xp).i;addXP(gained);if(gained)xlog('set',gained,`完成一組題・${quiz.label||'練習'}（${quiz.qs.length} 題）`,`答題 ${quiz.xp} ＋ 完成獎勵 ${bonus}${heartXP?` ＋ 愛心加成 ${heartXP}`:''}`);const lvUp=level(prof.xp).i>before;
+  const before=level(prof.xp).i;addXP(gained);if(gained)xlog('set',gained,st0?`馬拉松第 ${st0} 個補給站`:`完成一組題・${quiz.label||'練習'}（${quiz.qs.length} 題）`,st0?`補給 ${bonus}${heartXP?` ＋ 答對加成 ${heartXP}`:''}`:`答題 ${quiz.xp} ＋ 完成獎勵 ${bonus}${heartXP?` ＋ 愛心加成 ${heartXP}`:''}`);const lvUp=level(prof.xp).i>before;
   award('first');if(quiz.right===quiz.qs.length&&quiz.qs.length>=10){award('perfect');prof.perfN=(prof.perfN||0)+1}
   const st=streak();if(st>=7)award('s7');if(st>=30)award('s30');if(st>=100)award('s100');
   const n=prof.total.n;if(n>=100)award('q100');if(n>=500)award('q500');if(n>=1000)award('q1000');
@@ -1369,14 +1466,18 @@ function finishQuiz(){
   if(quiz.qs.length>=10&&(quiz.w5||0)>=3&&quiz.right>=7){award('comeback');prof.cbN=(prof.cbN||0)+1}
   {const h=tpHour();if(h>=6&&h<9)prof.earlySets=(prof.earlySets||0)+1}
   if(!mk)tzFinish();dexFinish(mk);const pcG=[mk?null:pcDrop(quiz),pcFest(),pcPendTake()].filter(Boolean);badgeCheck();{const D=DX();D.lgs=D.lgs||{};for(const id in LEGK)if(!D.lgs[id]&&!D.u[id]&&LEGK[id].has()){D.lgs[id]=1;dexEv({k:'trail',id})}}
-  saveProf();
+  saveProf();return{t,mk,bonus,hb,heartXP,gained,lvUp,st,pcG};
+}
+function finishQuiz(){
+  if(quiz.mara){maraEnd();return}
+  const{t,mk,bonus,hb,heartXP,gained,lvUp,st,pcG}=settleSet();
   $('#q-bar').style.width='100%';$('#q-hiker').style.left='100%';
   const avg=quiz.essayScores.length?(quiz.essayScores.reduce((a,b)=>a+b,0)/quiz.essayScores.length).toFixed(1):null;
   $('#r-body').innerHTML=`<div class="rscene"><svg id="r-svg" aria-hidden="true"></svg><div class="over"><div class="small" style="letter-spacing:.14em;opacity:.85">${esc(quiz.label)}</div><h1 style="color:inherit">${mk?`補做 ${Math.min(mk.made,mk.days)} / ${mk.days} 組`:quiz.firstToday?`連續 ${st} 天`:'這段路走完了'}</h1><div class="whisper">keep walking…</div></div></div>
   <div class="tiles"><div class="tile"><b>+${gained}</b><span class="small mute">經驗值</span></div><div class="tile"><b>${avg?avg:pct(quiz.right,quiz.qs.length)+'%'}</b><span class="small mute">${avg?'平均分數':'答對率'}</span></div><div class="tile"><b>${quiz.hearts}</b><span class="small mute">剩餘愛心</span></div></div>
   <div class="small mute">${mk?(mk.made>=mk.days?'補做完成，這次請假的連勝保護生效！':`還要補 ${mk.days-mk.made} 組，期限 ${esc(addDays(mk.end,3).slice(5).replace('-','/'))}`)+'・補做題組不計經驗值':`完成獎勵 +${bonus}・愛心加成 +${Math.round(hb*100)}%（+${heartXP} XP）`}</div>
   ${lvUp?`<div class="badge" style="background:${level(prof.xp).color};color:#fff">${gem('#fff',36)}<div>升級到「${esc(level(prof.xp).name)}」！<div class="small" style="font-weight:400">繼續往下一座山前進</div></div></div>`:''}
-  ${quiz.newBadges.map(id=>{const b=BADGES.find(x=>x[0]===id);if(!b)return'';const T=BTIER[id]&&tierOf(id);return T&&T.cur?`<div class="badge">${medal(true,T.cur[2])}<div>${T.i>0?'徽章升級':'獲得徽章'}：${esc(b[1])}・${T.cur[1]}<div class="small" style="font-weight:400">已達成 ${T.c} ${BTIER[id].unit}${T.nx?`・下一階「${T.nx[1]}」需要 ${T.nx[0]} ${BTIER[id].unit}`:'・已達最高階'}</div></div></div>`:`<div class="badge">${medal(true)}<div>獲得徽章：${esc(b[1])}<div class="small" style="font-weight:400">${esc(b[2])}</div></div></div>`}).join('')}
+  ${badgeRows()}
   ${quiz.chDone?`<div class="badge">${chMedal(true)}<div>完成每日挑戰・+${CH_XP} XP<div class="small" style="font-weight:400">${esc(quiz.chDone)}</div></div></div>`:''}
   ${dexResult(quiz.dexEv)}
   <button class="btn" id="r-home" style="width:100%;margin-top:24px">回到首頁</button>
@@ -1571,6 +1672,9 @@ const SP=[
  ['hemlock','台灣鐵杉',2,'在 10 個不同的日子完成教甄題（不必連續）','不用急，我也是一年一年長高的。','中高海拔森林的大樹，枝葉一層層平展，像撐開的大傘，壽命可達數百年。','all','plant'],
  ['rosefinch','台灣朱雀',2,'7 天內答對 5 個不同科目的教甄題','這邊嚐一口，那邊也嚐一口，營養才均衡。','台灣特有鳥，雄鳥全身酒紅色，肩後有白斑，在高山灌叢間找種子和嫩芽吃。','day','bird'],
  ['accentor','岩鷚',3,'在山頂插旗當天，再完成一組教甄題','到山頂了嗎？再往前走幾步就會看到我。','住在高山山頂的裸岩和碎石坡，是台灣棲息海拔最高的鳥類之一，常在登山客腳邊覓食。','day','bird'],
+ ['hare','台灣野兔',1,'刷題馬拉松單次刷滿 30 題','長跑的祕訣，是跑幾步就停下來聽一聽風。','台灣特有亞種，住在草原、河床和農地邊，後腿強壯有力，遇到危險會一溜煙跑走。','all','beast'],
+ ['vine','馬鞍藤',2,'用刷題馬拉松刷完某一年度的一整科','貼著地慢慢長，一回頭已經走了好遠。','海邊沙地常見的蔓性植物，葉子像馬鞍，長長的莖貼著地面蔓延，能幫忙抓住沙子。','all','plant'],
+ ['crow','紫斑蝶',3,'在刷題馬拉松累計經過 30 個補給站','飛得遠的，不是翅膀最大的，是中途懂得休息的。','每年秋天成群飛往南部溫暖的山谷過冬，春天再一路往北飛，翅膀在陽光下閃著藍紫色的光。','day','bug'],
  ['hawkeagle','熊鷹',4,'傳說：拿到「連勝之路・翡翠」後，在正午完成一組題','我在稜線上陪你走了好長一段路。','台灣最大型的猛禽，羽冠高聳，魯凱族、排灣族視牠的羽毛為榮耀。','day','sky'],
  ['fishowl','黃魚鴞',4,'傳說：拿到「年度通關・金」後，在夜晚答對 5 題','夜裡的溪聲，是我的考卷。','台灣體型最大的貓頭鷹，住在中低海拔溪流旁，以魚、蟹為食。','night','bird'],
  ['otter','歐亞水獺',4,'傳說：拿到「四科均衡」後，連續答對 5 題','慢慢游，一直游，就會到。','曾遍布全台溪流，如今本島幾乎消失，只剩金門有穩定族群。','all','beast'],
@@ -1820,6 +1924,42 @@ if(id==='academy'){const P=SLOTS[slot],[,sT,sB,mt,snow,pd,pl,hill,patch,cream,fr
  for(let i=0;i<7;i++){const t=.1+i*.13,x=bez(t,0,110,230,400),y=bez(t,244,232,200,170)+10+rr(i)*26,w=40+rr(i+3)*60;g+=`<path d="M${x-w/2} ${y}q${w*.5} -8 ${w} -14q-${w*.4} 10 -${w} 14z" fill="${i%3?patch:cream}" opacity=".9"/>`}
  g+=`<path d="M0 300C90 286 210 296 400 262V320H0Z" fill="${front}"/></g>`;
  if(LT)g+=[[150,196,0],[250,196,1.1],[120,214,2]].map(([x,y,d])=>`<circle cx="${x}" cy="${y}" r="1.2" fill="#ffe9a0" opacity="0"><animate attributeName="opacity" values="0;.9;0" dur="3.4s" begin="${d}s" repeatCount="indefinite"/><animate attributeName="cy" values="${y};${y-8};${y}" dur="6s" begin="${d}s" repeatCount="indefinite"/></circle>`).join('')}
+if(id==='ridge'){const P=SLOTS[slot],[,sT,sB,mt,snow,pd,pl,hill,patch,cream,front]=P,C=P.cel||{},LT=NIGHT||DUSK||slot===2,B='br'+sd+'r';
+ const rr=i=>{const x=Math.sin(61+i*13.7)*1e4;return x-Math.floor(x)};
+ const amb=NIGHT?['#14223c',slot===1?.48:.58]:DUSK?['#7a5468',.32]:DAWN?['#8a86a8',.32]:[sB,.14],am=c=>mix(c,amb[0],amb[1]);
+ g=sky('nr',[sT,sB]);
+ if(C.stars)for(let i=0;i<C.stars;i++)g+=`<circle cx="${rr(i)*400}" cy="${rr(i+40)*120}" r="${rr(i+80)*1.1+.3}" fill="#fff" opacity="${.4+rr(i+9)*.5}"/>`;
+ g+=`<defs><filter id="${B}" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".045 .12" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="6"/></filter><radialGradient id="${B}g"><stop offset="0" stop-color="#ffc873" stop-opacity=".62"/><stop offset=".5" stop-color="#ffb65c" stop-opacity=".22"/><stop offset="1" stop-color="#ffb65c" stop-opacity="0"/></radialGradient>${C.glow?`<radialGradient id="${B}h"><stop offset="0" stop-color="${C.glow[2]}" stop-opacity=".6"/><stop offset="1" stop-color="${C.glow[2]}" stop-opacity="0"/></radialGradient>`:''}</defs>`;
+ if(!C.stars)g+=[[60,58,90],[250,34,70],[290,66,50]].map(([x,y,w],i)=>`<path d="M${x} ${y}q${w*.5} -6 ${w} -10" stroke="#fff" stroke-width="${3.2-i*.6}" stroke-linecap="round" fill="none" opacity=".7"/>`).join('');
+ if(C.moon){const[x,y]=slot===7?[306,66]:C.moon;g+=`<circle cx="${x}" cy="${y}" r="22" fill="#f3efd8" opacity=".12"/><circle cx="${x}" cy="${y}" r="15" fill="#f3efd8"/><circle cx="${x+7}" cy="${y-5}" r="13" fill="${sT}"/>`}
+ if(C.glow)g+=`<ellipse cx="${C.glow[0]}" cy="${C.glow[1]}" rx="180" ry="60" fill="url(#${B}h)"/>`;
+ if(C.sun){const[x,y,q,c]=C.sun,X=slot===6?96:x,Y=slot===6?128:slot===2?132:y;g+=`<circle cx="${X}" cy="${Y}" r="${q*1.85}" fill="${c}" opacity=".25"/><circle cx="${X}" cy="${Y}" r="${q}" fill="${c}"/>`}
+ /* 一層層的山稜，縱走路線沿著中間那道稜線 */
+ const r0=mix(mt,sB,.38),r1=mix(mt,pl,.1),r2=mix(mix(pl,mt,.5),hill,.1),r2d=mix(r2,pd,.34),r3=mix(mix(pl,hill,.35),mt,.12);
+ g+=`<path d="M0 158L38 136L70 150L118 108L150 132L176 122L214 148L262 104L296 130L330 112L366 134L400 118V260H0Z" fill="${r0}" filter="url(#${B})"/><path d="M118 108L132 121L124 118L116 125L106 119ZM262 104L276 116L267 113L258 120L250 114Z" fill="${snow}" opacity=".85"/>`;
+ g+=`<path d="M0 186L34 170L66 178L104 152L140 172L172 160L214 176L250 156L300 168L346 142L400 158V280H0Z" fill="${r1}" filter="url(#${B})"/>`;
+ const K=[[0,204],[26,198],[52,184],[70,178],[88,188],[112,192],[136,178],[158,162],[172,156],[188,166],[210,172],[234,160],[256,144],[272,136],[288,146],[312,150],[336,136],[356,122],[370,116],[386,124],[400,128]];
+ const ky=x=>{for(let i=1;i<K.length;i++)if(x<=K[i][0]){const[a,b]=K[i-1],[c,d]=K[i];return b+(d-b)*(x-a)/(c-a)}return 128};
+ const kl=K.map(p=>p.join(' ')).join('L');
+ g+=`<path d="M${kl}V290H0Z" fill="${r2}"/>`+[[70,178,96,222,58,206],[172,156,206,214,160,190],[272,136,312,204,260,176],[370,116,400,182,358,160]].map(([a,b,c,d,e,f])=>`<path d="M${a} ${b}L${c} ${d}L${(a+c)/2-4} ${d+6}L${e} ${f}Z" fill="${r2d}" opacity=".5"/>`).join('');
+ g+=`<path d="M${kl}" stroke="${mix(r2,cream,NIGHT?.3:.55)}" stroke-width="2.6" fill="none" stroke-linejoin="round"/><path d="M${kl}" stroke="${mix(r2,cream,NIGHT?.55:.92)}" stroke-width="1.1" stroke-dasharray="3.4 2.6" fill="none"/>`;
+ /* 每座山頭一面小旗 */
+ g+=[[70,'#d9694a'],[172,'#e2b04a'],[272,'#5f8fb8'],[370,'#d9694a']].map(([x,c],i)=>{const y=ky(x);return`<path d="M${x} ${y+1}v-13" stroke="${am('#6a4a30')}" stroke-width="1.1"/><path d="M${x+.4} ${y-12}q4-1.6 8.4 1.2q-4 2.2-8.4 4z" fill="${am(c)}"><animate attributeName="d" dur="${3+i*.4}s" repeatCount="indefinite" values="M${x+.4} ${y-12}q4-1.6 8.4 1.2q-4 2.2-8.4 4z;M${x+.4} ${y-12}q4 1 8 .2q-3.6 3.2-8 5z;M${x+.4} ${y-12}q4-1.6 8.4 1.2q-4 2.2-8.4 4z"/></path>`}).join('');
+ /* 縱走隊伍：白天看得到人影，入夜變成一串頭燈 */
+ g+=[[196,'#b9633d'],[204,'#3f7fae'],[211,'#c79a3a'],[116,'#5a7a4a'],[124,'#b9633d'],[318,'#3f7fae'],[326,'#a8506a']].map(([x,c],i)=>{const y=ky(x);return`<g transform="translate(${x} ${y})"><path d="M-1.4 0L-.4-3.4L1-3.4L1.6 0" stroke="${am('#3a332c')}" stroke-width="1" fill="none"/><path d="M-1.3-3.2h2.8l-.3-4.2h-2.2z" fill="${am(c)}"/><circle cx=".2" cy="-8.7" r="1.35" fill="${am('#e8c8a4')}"/><path d="M-2.6-6.8h1.5v3h-1.5z" fill="${am('#4a5a5a')}"/>${LT?`<circle cx="1.2" cy="-9" r="5.5" fill="url(#${B}g)"/><circle cx="1.3" cy="-9" r=".95" fill="#fff0b8"><animate attributeName="opacity" values="1;.7;1" dur="${2.4+i*.3}s" repeatCount="indefinite"/></circle>`:''}</g>`}).join('');
+ if(NIGHT)g+=[34,44,53,148,154,226,240,248,296,304,346,352].map((x,i)=>{const y=ky(x)-3;return`<circle cx="${x}" cy="${y}" r="4.4" fill="url(#${B}g)"/><circle cx="${x}" cy="${y}" r=".8" fill="#ffe9a8" opacity="${.7+(i%3)*.12}"/>`}).join('');
+ /* 山腰的補給站 */
+ g+=`<path d="M0 236Q90 222 160 212Q206 202 232 190Q270 179 330 176Q364 168 400 164V280H0Z" fill="${r3}" filter="url(#${B})"/>`;
+ g+=`<path d="M272 183Q262 176 268 168T262 154T270 139" stroke="${mix(r2,cream,NIGHT?.4:.7)}" stroke-width="1.5" stroke-dasharray="2.6 2.2" fill="none"/>`;
+ const gl=(x,y,q,o=1)=>LT?`<circle cx="${x}" cy="${y}" r="${q}" fill="url(#${B}g)" opacity="${o*(NIGHT?1:.75)}"/>`:'';
+ const tent=(x,y,k,a,b)=>`<g transform="translate(${x} ${y}) scale(${k})"><path d="M-11 0L-2-12.6L1.6 0Z" fill="${am(a)}"/><path d="M-2-12.6L12-1.4L1.6 0Z" fill="${am(b)}"/><path d="M-6.4 0L-2.8-8.4L-.6 0Z" fill="${LT?'#ffdc98':am('#4a3a30')}"/><path d="M-2-12.6V-15" stroke="${am('#5a4030')}" stroke-width=".9"/></g>`;
+ g+=gl(276,176,36,.8)+tent(246,190,.92,'#a9553c','#cf7a52')+tent(300,182,1,'#3f6f82','#6a9cab');
+ g+=`<g transform="translate(273 185)"><path d="M-11 0V-11M11-1V-12" stroke="${am('#6a4a30')}" stroke-width="1.3"/><path d="M-14-11L0-18V-9.6L-12.6-9.4Z" fill="${am('#c9b58a')}"/><path d="M0-18L14-12L12.6-10L0-9.6Z" fill="${am('#efe2c2')}"/><rect x="-8.6" y="-4.6" width="17" height="4.6" fill="${am('#7a5638')}"/><path d="M-8.6-4.6h17v1.2h-17z" fill="${am('#a97c50')}"/>${[[-5.6,'#5f9ab8'],[-3.2,'#5f9ab8'],[1.4,'#e2a83e'],[4.4,'#d9694a']].map(([x,c])=>`<rect x="${x}" y="-7" width="1.7" height="2.6" rx=".5" fill="${am(c)}"/>`).join('')}${LT?`<circle cx="0" cy="-9" r="1.2" fill="#ffe6a4"><animate attributeName="opacity" values="1;.75;1" dur="3s" repeatCount="indefinite"/></circle>`:''}</g>`;
+ /* 松樹把補給站框進山裡 */
+ g+=[[222,196,38,14],[231,194,26,10],[324,180,34,13],[340,180,72,26],[358,178,112,38],[382,174,90,34],[402,172,116,42],[26,240,58,26],[50,242,80,29],[76,238,46,21]].map(([x,y,h,w])=>pine(x,y,h,w,pd,pl)).join('');
+ g+=`<g filter="url(#${B})"><path d="M0 244C110 232 230 200 400 170V320H0Z" fill="${hill}"/>`;
+ for(let i=0;i<7;i++){const t=.1+i*.13,x=bez(t,0,110,230,400),y=bez(t,244,232,200,170)+10+rr(i)*26,w=40+rr(i+3)*60;g+=`<path d="M${x-w/2} ${y}q${w*.5} -8 ${w} -14q-${w*.4} 10 -${w} 14z" fill="${i%3?patch:cream}" opacity=".9"/>`}
+ g+=`<path d="M0 300C90 286 210 296 400 262V320H0Z" fill="${front}"/></g>`}
 if(id==='jinbang'){const LT=NIGHT||DUSK||DAWN,T="font-family:Huninn,'Noto Sans TC',sans-serif";
  g=sky('nj',[['#0a1028','#2a2a56'],['#1a1c40','#6a5478'],['#8290c0','#f8d2a4'],['#7fb2dc','#f3ead2'],['#6fa8d8','#f0ead6'],['#86aece','#f4dfb4'],['#4a3a70','#ee9c6c'],['#0c1230','#33305e']][slot])+cel();
  g+=`<path d="M0 172L34 146L58 156L96 116L122 134L150 108L196 150L236 126L272 148L318 104L352 134L400 118V300H0Z" fill="${tone('#a3afc4')}"/><path d="M0 194Q50 168 104 176T214 164T322 158T400 150V300H0Z" fill="${tone('#b9a878')}"/><path d="M0 188Q90 178 190 184T400 168V190Q250 196 0 206Z" fill="${cloud}" opacity=".35"/>`;
@@ -1863,10 +2003,13 @@ if(id==='mingyue'){const MS=[['#140f3a','#3a2a6e'],['#2a1f5a','#8a5a96'],['#3c3a
  g+=`<rect y="176" width="400" height="124" fill="${NIGHT?'#5a4c88':'#ffffff'}"/><path d="M0 168Q100 158 200 166T400 162V190H0Z" fill="${NIGHT?'#4a3e78':DUSK?'#f6c0b4':'#fff4e4'}" opacity=".95"/><path d="M0 180Q120 172 240 180T400 176V196H0Z" fill="${NIGHT?'#5a4c88':'#ffffff'}" opacity=".9"/>`;
  g+=[...Array(8)].map((_,i)=>`<path d="M${30+i*48} ${40+(i%3)*14}l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fff6c8" opacity="${.5+(i%3)*.2}"><animate attributeName="opacity" values=".2;1;.2" dur="2.6s" begin="${i*.3}s" repeatCount="indefinite"/></path>`).join('')+slope('#8b7fa0','#a294b4','#e8d8b8','#5a4e70')}
 return g}
-const NSK=['academy','jinbang','wuyue','sanjian','angel','alitrain','mingyue'];
+const NSK=['ridge','academy','jinbang','wuyue','sanjian','angel','alitrain','mingyue'];
 
 /* 版本更新快報：CHANGELOG 新的放最前面；kind:'feat' 功能更新、'fix' 修正與調整 */
 const CHANGELOG=[
+ {v:'2026-12-31.02',d:'12/31',kind:'feat',t:'🏕️ 刷題馬拉松開跑！',
+  items:['照年度刷：自己選年度，一題一題刷完整份考古題，下次會從停下的地方接著刷','全部年份隨機：歷屆教育專業科目混在一起出，每題出過一次才會重複','不限題數，隨時可以退出，答對的經驗值馬上入帳；每 10 題經過一個補給站，還有額外經驗值','新增馬拉松徽章、3 種動植物，還有山景外觀「百岳縱走」'],
+  cta:'今天想走多遠就走多遠！到首頁選一個年度出發，看看誰會在路上陪你跑一段吧！',go:'home',at2:'#h-mr',goT:'去跑馬拉松'},
  {v:'2026-12-31.01',d:'12/31',kind:'fix',t:'📮 明信片調整',
   items:['節日限定明信片和其他明信片放在同一區','當天有還沒收到的節日限定明信片時，首頁會顯示提醒']},
  {v:'2026-12-28.01',d:'12/28',kind:'fix',t:'🔧 排行榜名稱調整',
@@ -1943,9 +2086,9 @@ function whatsNew(tries=0){if(quiz)return;const sh=$('#sheet');if(sh.classList.c
   /* 修正與調整不跳快報，只列在版本更新紀錄 */const list=miss.filter(e=>e.kind==='feat');if(!list.length)return;
   showNews(list,'📮 版本更新快報')}
 /* 植物花園 */
-const GD_H={stonecrop:18.6,hemlock:31,rhodo:14.8,maple:21.6,fir:30,lily:23,sakura:23.8,edelweiss:21.2,sassafras:25,quillwort:19,silvergrass:27.1,plum:28.8,rapeseed:22.4,kapok:29,tungflower:28,goldshower:19.4,flametree:26.9,cypress:38.6,juniper:26.5,orchid:18};
+const GD_H={vine:32,stonecrop:18.6,hemlock:31,rhodo:14.8,maple:21.6,fir:30,lily:23,sakura:23.8,edelweiss:21.2,sassafras:25,quillwort:19,silvergrass:27.1,plum:28.8,rapeseed:22.4,kapok:29,tungflower:28,goldshower:19.4,flametree:26.9,cypress:38.6,juniper:26.5,orchid:18};
 const gdSc=(id,h,mx)=>Math.min(mx,h/(GD_H[id]||24));
-const GD_BLOOM={rhodo:[4,6,'開花'],maple:[10,12,'紅葉'],lily:[4,8,'開花'],sakura:[1,3,'開花'],edelweiss:[6,9,'開花'],sassafras:[2,3,'開花'],silvergrass:[10,1,'芒花'],plum:[12,2,'開花'],rapeseed:[1,3,'開花'],kapok:[3,4,'開花'],tungflower:[4,5,'開花'],goldshower:[5,7,'開花'],flametree:[5,7,'開花'],orchid:[3,5,'開花'],stonecrop:[6,8,'開花']};
+const GD_BLOOM={vine:[5,11,'開花'],rhodo:[4,6,'開花'],maple:[10,12,'紅葉'],lily:[4,8,'開花'],sakura:[1,3,'開花'],edelweiss:[6,9,'開花'],sassafras:[2,3,'開花'],silvergrass:[10,1,'芒花'],plum:[12,2,'開花'],rapeseed:[1,3,'開花'],kapok:[3,4,'開花'],tungflower:[4,5,'開花'],goldshower:[5,7,'開花'],flametree:[5,7,'開花'],orchid:[3,5,'開花'],stonecrop:[6,8,'開花']};
 const gdIn=(id,m)=>{const b=GD_BLOOM[id];if(!b)return false;return b[0]<=b[1]?m>=b[0]&&m<=b[1]:m>=b[0]||m<=b[1]};
 const gdSeason=id=>{const b=GD_BLOOM[id];return b?`${b[0]}–${b[1]} 月${b[2]}`:'四季常綠'};
 const GD_STEP=[[0,9],[1000,12],[2000,15],[3000,18]];
@@ -2046,7 +2189,7 @@ const SKINS=[['xmas','聖誕雪山','在 12 月累計答對 100 題','雪地、�
  ['fire','跨年煙火','累積 5 個晚上，夜晚（21–24 點）和接著的深夜（00–03 點）都有刷題','夜空炸開一朵朵煙火，山頂掛起彩旗，拿著仙女棒一起倒數迎接新年。',fireNights,5],
  ['cloud','雲海日出','累積 10 天在清晨（06–09 點）刷題','站在觀景台往下看，整片雲海慢慢流動；清晨時，太陽從雲裡升起。',()=>Object.keys((prof.dex&&prof.dex.cl)||{}).length,10]];
 function fireNights(){const D=prof.dex||{},a=D.ff||{},b=D.dp||{};return Object.keys(a).filter(k=>b[addDays(k,1)]).length}
-SKINS.push(['academy','書院燈火','做過 300 題不同的教甄題','山腰的古書院，天一黑就亮起一格一格的窗；沿著石燈籠，走去和前輩們一起夜讀。',()=>tzDone(),300],['jinbang','金榜題名','做過 400 題不同的教甄題，且答對率達 60%','秋天的山染成金黃色，涼亭裡貼出榜單，一盞盞天燈帶著心願慢慢升空。',()=>{const n=tzDone();return n>=400&&tzAcc()<60?399:n},400]);
+SKINS.push(['academy','書院燈火','做過 300 題不同的教甄題','山腰的古書院，天一黑就亮起一格一格的窗；沿著石燈籠，走去和前輩們一起夜讀。',()=>tzDone(),300],['jinbang','金榜題名','做過 400 題不同的教甄題，且答對率達 60%','秋天的山染成金黃色，涼亭裡貼出榜單，一盞盞天燈帶著心願慢慢升空。',()=>{const n=tzDone();return n>=400&&tzAcc()<60?399:n},400],['ridge','百岳縱走','用刷題馬拉松刷完 3 個完整年度','走在連綿的稜線上，一座山頭接著一座山頭；入夜後，隊伍的頭燈串成一條光。',()=>Object.keys(prof.mrD||{}).length,3]);
 const SKB=Object.fromEntries(SKINS.map(k=>[k[0],k]));
 const skinOn=()=>{if(TEST.skin!==undefined)return TEST.skin;const k=prof.skin;return k&&prof.skins&&prof.skins[k]?k:null};
 function skinCheck(silent){prof.skins=prof.skins||{};for(const k of SKINS)if(!prof.skins[k[0]]&&k[4]()>=k[5]){prof.skins[k[0]]=today();if(!silent)dexEv({k:'skin',id:k[0]})}}
@@ -2140,6 +2283,9 @@ function spOne(ids,at,o){const{replay=false,done=null}=o,left=ids.length-1-at;
 /* 小插圖：原點在地面中央 */
 function sprite(id){
  switch(id){
+ case'hare':return'<path d="M7.6-4.6Q10.6-5.4 10.4-2.8Q8.6-2 7-2.8z" fill="#f6efe0"/><path d="M-7.4 0Q-6.6-7 .4-8.6Q7.6-8.8 8.6-3.4Q8.8-.6 6.6 0z" fill="#a67c50"/><path d="M1.4-7.4Q7.4-7.6 7.8-3Q7.6-.4 4.6-.2Q.8-1.6 1.4-7.4z" fill="#8f6740"/><path d="M-6.8-1Q-6.4-4.8-3.4-5.8Q-2.6-2.4-3.8 0H-7z" fill="#efe2c8"/><path d="M1.6-.5h6.2" stroke="#c39a6c" stroke-width="1.7" stroke-linecap="round"/><path d="M-6.4-.5h4.2" stroke="#c39a6c" stroke-width="1.5" stroke-linecap="round"/><path d="M-5-12.6Q-4.6-19.6-1.4-22.2Q.4-18.6-2-12z" fill="#8f6740"/><path d="M-4-13Q-3.6-18-1.6-20Q-.8-17.4-2.4-12.6z" fill="#dba98a"/><path d="M-2.6-12.4Q0-18.6 3.6-20Q4.2-16-.2-11.2z" fill="#a67c50"/><path d="M-1.6-22L-1.4-22.2Q-.4-21 -.6-19.4Q-1.6-20-1.6-22zM3.5-20Q4.1-18.6 3.2-17Q2.2-18.2 3.5-20z" fill="#2f2620"/><ellipse cx="-4.4" cy="-10" rx="4.4" ry="3.7" fill="#b0865a"/><path d="M-8.6-9.4Q-8-6.8-5-6.7Q-2.8-7-2.6-8.4Q-5.6-7.6-8.6-9.4z" fill="#f6efe0"/><circle cx="-5.6" cy="-10.8" r="1.3" fill="#f6e8cc"/><circle cx="-5.7" cy="-10.8" r=".85" fill="#1d1a17"/><circle cx="-5.95" cy="-11.1" r=".26" fill="#fff"/><path d="M-9-9.8l1.1-.5-.1 1.1z" fill="#6a3f34"/>';
+ case'crow':return'<g transform="translate(0 -14)"><path d="M0-1.4Q-6-10-13.4-9.4Q-14.6-3.4-9.4-.2Q-12.4 3.4-9.6 7.6Q-4.4 8.2 0 1.6z" fill="#2a1f33"/><path d="M0-1.4Q6-10 13.4-9.4Q14.6-3.4 9.4-.2Q12.4 3.4 9.6 7.6Q4.4 8.2 0 1.6z" fill="#372a42"/><path d="M-1.4-2.4Q-6-7.6-11-7.8Q-11.4-3.6-7-1.4z" fill="#5a3f9e"/><path d="M1.4-2.4Q6-7.6 11-7.8Q11.4-3.6 7-1.4z" fill="#7354c4"/><path d="M-3-3.6Q-6.4-6.6-9.6-6.8Q-9.2-4.6-6.6-3z" fill="#8d74e0"/><path d="M3-3.6Q6.4-6.6 9.6-6.8Q9.2-4.6 6.6-3z" fill="#a48cf0"/><g fill="#f4eefb"><circle cx="-12.2" cy="-6.6" r=".75"/><circle cx="-12" cy="-4" r=".7"/><circle cx="-10.4" cy="-1.8" r=".6"/><circle cx="12.2" cy="-6.6" r=".75"/><circle cx="12" cy="-4" r=".7"/><circle cx="10.4" cy="-1.8" r=".6"/><circle cx="-10.2" cy="3" r=".6"/><circle cx="-9.6" cy="5" r=".6"/><circle cx="-7.8" cy="6.2" r=".55"/><circle cx="10.2" cy="3" r=".6"/><circle cx="9.6" cy="5" r=".6"/><circle cx="7.8" cy="6.2" r=".55"/></g><ellipse cx="0" cy=".6" rx="1.15" ry="4.8" fill="#1a141f"/><circle cx="0" cy="-4.4" r="1.3" fill="#1a141f"/><circle cx="-.5" cy="-4.7" r=".32" fill="#fff"/><circle cx=".5" cy="-4.7" r=".32" fill="#fff"/><path d="M-.4-5.4Q-1.6-8.6-3.6-9.8M.4-5.4Q1.6-8.6 3.6-9.8" stroke="#1a141f" stroke-width=".55" fill="none" stroke-linecap="round"/></g>';
+ case'vine':return'<path d="M-15 0Q-8-3.6 0-2.8Q9-3.6 15 0z" fill="#e2cc9c"/><path d="M-9-1.8Q-3-3.2 2-2.4" stroke="#f2e2bc" stroke-width="1.1" fill="none" stroke-linecap="round"/><path d="M-14-.8Q-9-5-4-2.8T5-3.4T14-1.2" stroke="#8a5a4a" stroke-width="1.3" fill="none" stroke-linecap="round"/><path d="M-5-3V-9M4.6-3.4V-11.6" stroke="#6a8a4a" stroke-width="1"/><g transform="translate(-11 -2.4) rotate(-24) scale(0.92)"><path d="M0 0Q-5.4-1.6-5-6Q-3.6-8.6 0-6.4V0z" fill="#4f8f4a"/><path d="M0 0Q5.4-1.6 5-6Q3.6-8.6 0-6.4V0z" fill="#6fae5c"/></g><g transform="translate(-1.6 -2.6) rotate(8) scale(0.95)"><path d="M0 0Q-5.4-1.6-5-6Q-3.6-8.6 0-6.4V0z" fill="#4f8f4a"/><path d="M0 0Q5.4-1.6 5-6Q3.6-8.6 0-6.4V0z" fill="#6fae5c"/></g><g transform="translate(10.4 -2.2) rotate(26) scale(0.95)"><path d="M0 0Q-5.4-1.6-5-6Q-3.6-8.6 0-6.4V0z" fill="#4f8f4a"/><path d="M0 0Q5.4-1.6 5-6Q3.6-8.6 0-6.4V0z" fill="#6fae5c"/></g><g transform="translate(6.4 -3) rotate(-34) scale(0.7)"><path d="M0 0Q-5.4-1.6-5-6Q-3.6-8.6 0-6.4V0z" fill="#43803f"/><path d="M0 0Q5.4-1.6 5-6Q3.6-8.6 0-6.4V0z" fill="#5f9f50"/></g><g transform="translate(-7.4 -3) rotate(30) scale(0.68)"><path d="M0 0Q-5.4-1.6-5-6Q-3.6-8.6 0-6.4V0z" fill="#43803f"/><path d="M0 0Q5.4-1.6 5-6Q3.6-8.6 0-6.4V0z" fill="#5f9f50"/></g><g transform="translate(-5 -12.2) rotate(-8) scale(1.02)"><path d="M-1.1 5Q-1.4 1-5 -1.6H5Q1.4 1 1.1 5z" fill="#a85a9c"/><path d="M-5.6-1.2Q-6.4-4-3.6-4.8Q-2.4-6.8 0-6Q2.4-6.8 3.6-4.8Q6.4-4 5.6-1.2Q3 .8 0 .7Q-3 .8-5.6-1.2z" fill="#cf82c0"/><path d="M0-6Q2.4-6.8 3.6-4.8Q6.4-4 5.6-1.2Q3 .8 0 .7z" fill="#e0a0d2"/><path d="M0-1.4L-3.6-3.6M0-1.4V-5M0-1.4L3.6-3.6" stroke="#a85a9c" stroke-width=".55"/><ellipse cx="0" cy="-1.3" rx="1.7" ry="1" fill="#7c3a74"/><circle cx="0" cy="-1.4" r=".5" fill="#fbeef6"/></g><g transform="translate(5 -15) rotate(6) scale(1.12)"><path d="M-1.1 5Q-1.4 1-5 -1.6H5Q1.4 1 1.1 5z" fill="#a85a9c"/><path d="M-5.6-1.2Q-6.4-4-3.6-4.8Q-2.4-6.8 0-6Q2.4-6.8 3.6-4.8Q6.4-4 5.6-1.2Q3 .8 0 .7Q-3 .8-5.6-1.2z" fill="#cf82c0"/><path d="M0-6Q2.4-6.8 3.6-4.8Q6.4-4 5.6-1.2Q3 .8 0 .7z" fill="#e0a0d2"/><path d="M0-1.4L-3.6-3.6M0-1.4V-5M0-1.4L3.6-3.6" stroke="#a85a9c" stroke-width=".55"/><ellipse cx="0" cy="-1.3" rx="1.7" ry="1" fill="#7c3a74"/><circle cx="0" cy="-1.4" r=".5" fill="#fbeef6"/></g>';
  case'laugh':return'<path d="M5-7 14-6.4 13.6-3.6 5-4.4z" fill="#5a6a72"/><path d="M11-6.4 14-6.4 13.6-3.6 11-4z" fill="#8fa0a8"/><ellipse cx="0" cy="-6.6" rx="6.4" ry="4.4" fill="#8a5f3c"/><ellipse cx="-1.4" cy="-4.8" rx="4" ry="2.2" fill="#a9805a"/><path d="M-1-9.4Q5.6-9.6 7.4-5.4Q3-4.2-.6-6z" fill="#d9a72c"/><path d="M1.6-6.2 7.4-5.4" stroke="#5f7078" stroke-width="1.1"/><circle cx="-5" cy="-10.6" r="3.7" fill="#7a5236"/><path d="M-7.6-13Q-4.6-15.4-1.8-12.6L-3-11.8Q-5-13-7.6-12z" fill="#8b8a86"/><path d="M-7.8-11.9Q-4.8-13-1.8-10.9" stroke="#fdfcf6" stroke-width="1.15" fill="none" stroke-linecap="round"/><path d="M-7.6-9.2Q-6-8-4-8.2" stroke="#fdfcf6" stroke-width="1.15" fill="none" stroke-linecap="round"/><path d="M-8.3-11 -11.2-10.2-8.3-9.5z" fill="#e0b050"/><circle cx="-6.2" cy="-10.5" r=".65" fill="#1d1a17"/><path d="M-1.4-2.8-1.8 0M1.6-2.8 1.8 0" stroke="#a8744a" stroke-width=".95"/>';
  case'stonecrop':return'<path d="M-13 0Q-13-5-7-6L-2-8 5-6.6Q12-5 13 0z" fill="#8f8b84"/><path d="M-7-6-2-8 1-4-4-2z" fill="#aaa69d"/><path d="M1-4 5-6.6 9-3" stroke="#6f6b64" stroke-width=".8" fill="none"/><g transform="translate(-8 -4.6)"><ellipse cx="0" cy="-1.7" rx=".95" ry="1.8" fill="#6f9a4a" transform="rotate(-80)"/><ellipse cx="0" cy="-1.7" rx=".95" ry="1.8" fill="#6f9a4a" transform="rotate(-40)"/><ellipse cx="0" cy="-1.7" rx=".95" ry="1.8" fill="#6f9a4a" transform="rotate(0)"/><ellipse cx="0" cy="-1.7" rx=".95" ry="1.8" fill="#6f9a4a" transform="rotate(40)"/><ellipse cx="0" cy="-1.7" rx=".95" ry="1.8" fill="#6f9a4a" transform="rotate(80)"/></g><g transform="translate(-4 -6.6)"><ellipse cx="0" cy="-1.7" rx=".95" ry="1.8" fill="#86b25a" transform="rotate(-80)"/><ellipse cx="0" cy="-1.7" rx=".95" ry="1.8" fill="#86b25a" transform="rotate(-40)"/><ellipse cx="0" cy="-1.7" rx=".95" ry="1.8" fill="#86b25a" transform="rotate(0)"/><ellipse cx="0" cy="-1.7" rx=".95" ry="1.8" fill="#86b25a" transform="rotate(40)"/><ellipse cx="0" cy="-1.7" rx=".95" ry="1.8" fill="#86b25a" transform="rotate(80)"/></g><g transform="translate(0.6 -6.6)"><ellipse cx="0" cy="-1.7" rx=".95" ry="1.8" fill="#6f9a4a" transform="rotate(-80)"/><ellipse cx="0" cy="-1.7" rx=".95" ry="1.8" fill="#6f9a4a" transform="rotate(-40)"/><ellipse cx="0" cy="-1.7" rx=".95" ry="1.8" fill="#6f9a4a" transform="rotate(0)"/><ellipse cx="0" cy="-1.7" rx=".95" ry="1.8" fill="#6f9a4a" transform="rotate(40)"/><ellipse cx="0" cy="-1.7" rx=".95" ry="1.8" fill="#6f9a4a" transform="rotate(80)"/></g><g transform="translate(5 -5.6)"><ellipse cx="0" cy="-1.7" rx=".95" ry="1.8" fill="#86b25a" transform="rotate(-80)"/><ellipse cx="0" cy="-1.7" rx=".95" ry="1.8" fill="#86b25a" transform="rotate(-40)"/><ellipse cx="0" cy="-1.7" rx=".95" ry="1.8" fill="#86b25a" transform="rotate(0)"/><ellipse cx="0" cy="-1.7" rx=".95" ry="1.8" fill="#86b25a" transform="rotate(40)"/><ellipse cx="0" cy="-1.7" rx=".95" ry="1.8" fill="#86b25a" transform="rotate(80)"/></g><g transform="translate(8.6 -3.6)"><ellipse cx="0" cy="-1.7" rx=".95" ry="1.8" fill="#b0704a" transform="rotate(-80)"/><ellipse cx="0" cy="-1.7" rx=".95" ry="1.8" fill="#b0704a" transform="rotate(-40)"/><ellipse cx="0" cy="-1.7" rx=".95" ry="1.8" fill="#b0704a" transform="rotate(0)"/><ellipse cx="0" cy="-1.7" rx=".95" ry="1.8" fill="#b0704a" transform="rotate(40)"/><ellipse cx="0" cy="-1.7" rx=".95" ry="1.8" fill="#b0704a" transform="rotate(80)"/></g><path d="M-6-8V-11M-1-9V-14M4-8V-12" stroke="#8a9a4a" stroke-width=".9"/><g transform="translate(-6.6 -12) rotate(8)"><path d="M0 0L-1.02 -1.87 0 -3.4 1.02 -1.87z" fill="#f7d532" transform="rotate(0)"/><path d="M0 0L-1.02 -1.87 0 -3.4 1.02 -1.87z" fill="#f7d532" transform="rotate(72)"/><path d="M0 0L-1.02 -1.87 0 -3.4 1.02 -1.87z" fill="#f7d532" transform="rotate(144)"/><path d="M0 0L-1.02 -1.87 0 -3.4 1.02 -1.87z" fill="#f7d532" transform="rotate(216)"/><path d="M0 0L-1.02 -1.87 0 -3.4 1.02 -1.87z" fill="#f7d532" transform="rotate(288)"/><circle r="0.82" fill="#e39a1c"/></g><g transform="translate(-1 -15.4) rotate(0)"><path d="M0 0L-1.14 -2.09 0 -3.8 1.14 -2.09z" fill="#f7d532" transform="rotate(0)"/><path d="M0 0L-1.14 -2.09 0 -3.8 1.14 -2.09z" fill="#f7d532" transform="rotate(72)"/><path d="M0 0L-1.14 -2.09 0 -3.8 1.14 -2.09z" fill="#f7d532" transform="rotate(144)"/><path d="M0 0L-1.14 -2.09 0 -3.8 1.14 -2.09z" fill="#f7d532" transform="rotate(216)"/><path d="M0 0L-1.14 -2.09 0 -3.8 1.14 -2.09z" fill="#f7d532" transform="rotate(288)"/><circle r="0.91" fill="#e39a1c"/></g><g transform="translate(4.8 -13) rotate(-14)"><path d="M0 0L-1.05 -1.93 0 -3.5 1.05 -1.93z" fill="#f7d532" transform="rotate(0)"/><path d="M0 0L-1.05 -1.93 0 -3.5 1.05 -1.93z" fill="#f7d532" transform="rotate(72)"/><path d="M0 0L-1.05 -1.93 0 -3.5 1.05 -1.93z" fill="#f7d532" transform="rotate(144)"/><path d="M0 0L-1.05 -1.93 0 -3.5 1.05 -1.93z" fill="#f7d532" transform="rotate(216)"/><path d="M0 0L-1.05 -1.93 0 -3.5 1.05 -1.93z" fill="#f7d532" transform="rotate(288)"/><circle r="0.84" fill="#e39a1c"/></g><g transform="translate(9 -7.6) rotate(20)"><path d="M0 0L-0.84 -1.54 0 -2.8 0.84 -1.54z" fill="#f7d532" transform="rotate(0)"/><path d="M0 0L-0.84 -1.54 0 -2.8 0.84 -1.54z" fill="#f7d532" transform="rotate(72)"/><path d="M0 0L-0.84 -1.54 0 -2.8 0.84 -1.54z" fill="#f7d532" transform="rotate(144)"/><path d="M0 0L-0.84 -1.54 0 -2.8 0.84 -1.54z" fill="#f7d532" transform="rotate(216)"/><path d="M0 0L-0.84 -1.54 0 -2.8 0.84 -1.54z" fill="#f7d532" transform="rotate(288)"/><circle r="0.67" fill="#e39a1c"/></g><g transform="translate(-10.4 -7.4) rotate(-10)"><path d="M0 0L-0.78 -1.43 0 -2.6 0.78 -1.43z" fill="#f7d532" transform="rotate(0)"/><path d="M0 0L-0.78 -1.43 0 -2.6 0.78 -1.43z" fill="#f7d532" transform="rotate(72)"/><path d="M0 0L-0.78 -1.43 0 -2.6 0.78 -1.43z" fill="#f7d532" transform="rotate(144)"/><path d="M0 0L-0.78 -1.43 0 -2.6 0.78 -1.43z" fill="#f7d532" transform="rotate(216)"/><path d="M0 0L-0.78 -1.43 0 -2.6 0.78 -1.43z" fill="#f7d532" transform="rotate(288)"/><circle r="0.62" fill="#e39a1c"/></g>';
  case'robin':return'<g><path d="M4-7 11-5.4 10.4-3.4 4-4.6z" fill="#2c2826"/><ellipse cx="1" cy="-6.6" rx="5.2" ry="4" fill="#38322e"/><path d="M-4-7Q-3.6-2.8 1-2.7 4-2.9 4.6-4.6Q0-3.8-1.4-8.6z" fill="#e8d6a4"/><path d="M-6-9Q-4.6-5.6 0-6.4Q3.6-7.4 4.6-10Q1.6-12.4-1.4-10.4z" fill="#d9632a"/><circle cx="-3.4" cy="-11" r="3.5" fill="#26221f"/><path d="M-6.4-12Q-3.4-13.6-.2-11.2" stroke="#fdfcf6" stroke-width="1.1" fill="none" stroke-linecap="round"/><path d="M-6.6-11.2-8.8-10.6-6.6-10z" fill="#1d1a17"/><circle cx="-4.6" cy="-10.7" r=".7" fill="#0d0b0a"/><circle cx="-4.8" cy="-10.9" r=".22" fill="#fff"/><path d="M0-2.8V0M2-2.8V0" stroke="#4a3a30" stroke-width=".8"/></g>';
@@ -2203,7 +2349,7 @@ function sprite(id){
  case'fir':return'<rect x="-1.2" y="-5" width="2.4" height="5" fill="#4a3424"/><path d="M0-30-8-14h16zM0-24-10-8h20zM0-18-12-4h24z" fill="#1f4a38"/><path d="M0-30v26l12 0L0-18l10 10L0-24l8 10z" fill="#2c5e46"/>';
  case'lily':return'<path d="M0 0V-18" stroke="#3f7a52" stroke-width="1.2"/><path d="M0-8q-5-1-6-5M0-12q5-1 6-4" stroke="#3f7a52" stroke-width="1" fill="none"/><path d="M0-18-6-22-5-17z" fill="#fbfaf5"/><path d="M0-18 6-22 5-17z" fill="#f3eee0"/><path d="M0-18-3-23 3-23z" fill="#fbfaf5"/><path d="M-1-18.4 1-18.4" stroke="#b98a6a" stroke-width=".8"/>';
  }return''}
-const PA_K={walk:['bear','sambar','marten','muntjac','leopard','sika','serow','pangolin','leopardcat','boar','otter','weasel'],hop:['macaque','squirrel','treefrog','salamander','babbler','whiteear','tit','whiteeye','wuse','pitta','magpie','laugh','robin','rosefinch','accentor'],strut:['pheasant','swinhoe','spoonbill','mandarin','owl','fishowl'],soar:['eagle','hawkeagle','greyhawk'],glide:['flyingsq'],hang:['flyingfox'],flutter:['butterfly'],crawl:['beetle'],glow:['firefly']};
+const PA_K={walk:['bear','sambar','marten','muntjac','leopard','sika','serow','pangolin','leopardcat','boar','otter','weasel'],hop:['hare','macaque','squirrel','treefrog','salamander','babbler','whiteear','tit','whiteeye','wuse','pitta','magpie','laugh','robin','rosefinch','accentor'],strut:['pheasant','swinhoe','spoonbill','mandarin','owl','fishowl'],soar:['eagle','hawkeagle','greyhawk'],glide:['flyingsq'],hang:['flyingfox'],flutter:['butterfly','crow'],crawl:['beetle'],glow:['firefly']};
 const palKind=id=>{for(const[k,a]of Object.entries(PA_K))if(a.includes(id))return k;return SPB[id]&&SPB[id][7]==='beast'?'walk':'hop'};
 let palEnterKey='';
 function palSvg(id,x,y,dark){if(['walk','strut','crawl'].includes(palKind(id)))x-=id==='spoonbill'?15:7;const T=SPB[id][7],sc=id==='fir'?1.05:id==='firefly'?1.3:1.4,fl=T==='plant'||T==='sky'||T==='hang'||id==='firefly'?1:-1,k=palKind(id),air=['sky','glide','hang'].includes(T)||id==='firefly',
@@ -2623,6 +2769,7 @@ function renderHome(){
    scene($('#h-svg'),{p:palette(),t:.19+.63*doneN/7,top:doneN>=7,mail:pcOn()?{n:!!prof.pcNew}:null,gdn:(prof.garden||[]).filter(id=>id&&SPB[id]),flag:!!(d&&d.sets),seed:1,skin:skinOn(),pal:pon?pid:null,sign:`${n} / ${SCH.length+SP.length}`,bubble:pid?(pon?`${SPB[pid][1]}陪你爬山中`:`${SPB[pid][1]}${SPB[pid][7]==='bird'?'回巢休息了':'躲起來了'}・${palNext(pid)} 再出來`):null})}
   {const D=DX(),n=SCH.filter(x=>D.u['s:'+x[0]]).length+SP.filter(x=>D.u[x[0]]).length,toDex=e=>{if(e.type==='keydown'&&e.key!=='Enter')return;e.stopPropagation();go('dex')};
    $$('#h-svg .dexsign,#h-svg .dexbub').forEach(x=>{x.onclick=x.onkeydown=toDex});$$('#h-svg .gdsign').forEach(x=>{x.onclick=x.onkeydown=e=>{if(e.type==='keydown'&&e.key!=='Enter')return;e.stopPropagation();go('garden')}});$$('#h-svg .pcmail').forEach(x=>{x.onclick=x.onkeydown=e=>{if(e.type==='keydown'&&e.key!=='Enter')return;e.stopPropagation();go('dex');setTimeout(()=>{const el=$('#dx-pcsec');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})},120)}});}
+  renderMara();
   {const f=$('#h-fest');f.hidden=!pcFestDue();f.onclick=()=>$('[data-start="pro|m"]').scrollIntoView({behavior:'smooth',block:'center'})}
   flushDexQ();if(prof.pcPend)setTimeout(pcPendShow,900);
   $('#week').innerHTML=wk.map((dd,i)=>{const done=prof.days[dd]&&prof.days[dd].sets,lv=!done&&leaveOn(dd);return`<div class="day${dd===t?' today':''}">${dd===t?'今天':names[dow(dd)]}<div style="font-size:11px;opacity:.8">${+dd.slice(5,7)}/${+dd.slice(8)}</div><b>${lv?iceIcon(leaveState(lv)):peakIcon(done,dd===t)}${prof.days[dd]&&prof.days[dd].chm?`<i class="chm">${chMedal(true,16)}</i>`:''}</b></div>`}).join('');
@@ -2710,7 +2857,7 @@ const AV=[['acct','帳號照片'],['long','女性長髮'],['short','女性短髮
 const AV_IDS=AV.map(a=>a[0]);
 const avOK=id=>typeof id==='string'&&(AV_IDS.includes(id)||(id.startsWith('sp:')&&!!SPB[id.slice(3)]&&!isPlant(id.slice(3))));
 const AVFIT={sky:[40,50,1.3],glide:[40,52,1.5],hang:[40,56,1.6],bug:[40,48,2.6]};
-const AVFIX={laugh:[38,57,2.2],robin:[38,58,2.4],rosefinch:[39,57,2.2],accentor:[38,57,2.3],weasel:[40,68,2.3],pheasant:[32,58,1.45],sambar:[42,64,1.45],muntjac:[42,64,2],sika:[42,64,1.45],serow:[42,64,1.5],salamander:[40,58,2.5],otter:[44,58,1.9],marten:[36,58,2],pangolin:[40,56,1.7],boar:[40,58,1.6],leopard:[38,58,1.5],leopardcat:[42,58,1.7],macaque:[42,62,1.6],bear:[44,60,1.55],firefly:[40,60,2.2],fishowl:[40,62,1.75],owl:[40,60,2],magpie:[34,56,1.6],spoonbill:[42,64,1.6],mandarin:[40,56,2.0],whiteeye:[40,58,2.4],greyhawk:[40,72,1.7],pitta:[40,58,2.3],treefrog:[40,56,2.1],beetle:[42,52,2.0],wuse:[40,58,2.3],whiteear:[40,58,2.2],tit:[40,58,2.4],butterfly:[40,70,2.2],babbler:[40,56,2.4],swinhoe:[36,58,1.6],squirrel:[40,58,1.9]};
+const AVFIX={hare:[42,62,2],crow:[40,70,2.1],laugh:[38,57,2.2],robin:[38,58,2.4],rosefinch:[39,57,2.2],accentor:[38,57,2.3],weasel:[40,68,2.3],pheasant:[32,58,1.45],sambar:[42,64,1.45],muntjac:[42,64,2],sika:[42,64,1.45],serow:[42,64,1.5],salamander:[40,58,2.5],otter:[44,58,1.9],marten:[36,58,2],pangolin:[40,56,1.7],boar:[40,58,1.6],leopard:[38,58,1.5],leopardcat:[42,58,1.7],macaque:[42,62,1.6],bear:[44,60,1.55],firefly:[40,60,2.2],fishowl:[40,62,1.75],owl:[40,60,2],magpie:[34,56,1.6],spoonbill:[42,64,1.6],mandarin:[40,56,2.0],whiteeye:[40,58,2.4],greyhawk:[40,72,1.7],pitta:[40,58,2.3],treefrog:[40,56,2.1],beetle:[42,52,2.0],wuse:[40,58,2.3],whiteear:[40,58,2.2],tit:[40,58,2.4],butterfly:[40,70,2.2],babbler:[40,56,2.4],swinhoe:[36,58,1.6],squirrel:[40,58,1.9]};
 function spAvSvg(sid){const s=SPB[sid],night=s[6].startsWith('night'),lgd=s[2]===4,f=AVFIX[sid]||AVFIT[s[7]]||[40,58,1.7],cid='avc'+(++avSeq);
   return`<svg viewBox="0 0 80 80" aria-hidden="true"><defs><clipPath id="${cid}"><circle cx="40" cy="40" r="38"/></clipPath>${lgd?`<linearGradient id="${cid}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0cf5a"/><stop offset=".5" stop-color="#c9a0e0"/><stop offset="1" stop-color="#7fd0b0"/></linearGradient>`:''}</defs><g clip-path="url(#${cid})"><rect width="80" height="80" fill="${night?'#2a3a55':lgd?'#f6ecd0':'#cfe0dc'}"/>${night?'<circle cx="60" cy="18" r="5" fill="#f3efd8"/><circle cx="18" cy="14" r=".8" fill="#fff"/><circle cx="28" cy="24" r=".6" fill="#fff"/>':''}<path d="M0 50 18 34 30 42 44 28 60 40 80 32V80H0Z" fill="${night?'#3a4c66':'#b7cdbf'}"/>${sid==='otter'||sid==='salmon'?'<path d="M0 58Q40 52 80 57V80H0Z" fill="#7fb6d6"/>':`<path d="M0 62Q40 54 80 60V80H0Z" fill="${night?'#2f4a3a':'#a9cf9f'}"/>`}${lgd?'<circle cx="40" cy="44" r="22" fill="#fff6c8" opacity=".55"/>':''}<g transform="translate(${f[0]} ${f[1]}) scale(${f[2]})">${sprite(sid)}</g></g>${lgd?`<circle cx="40" cy="40" r="37" fill="none" stroke="url(#${cid}g)" stroke-width="3"/>`:''}</svg>`}
 let avSeq=0;
@@ -3190,6 +3337,7 @@ $('#tz-rev').onclick=()=>{bkMode='t';bkSubj='all';bkTopic='all';startReview()};
 $('#h-review').onclick=()=>{bkMode='k';bkSubj='all';bkTopic='all';startReview()};
 $('#bk-go').onclick=startReview;
 $('#q-quit').onclick=()=>{
+  if(quiz.mara){maraQuit();return}
   const s=$('#sheet');s.className='sheet on';
   $('#sheet-in').innerHTML=`<h3 class="disp">確定要離開嗎？</h3><p>已作答的題目會保留紀錄，但這組不算完成。</p><div class="row" style="flex-wrap:nowrap"><button class="btn ghost" id="qq-no" style="flex:1">繼續作答</button><button class="btn coral" id="qq-yes" style="flex:1">離開</button></div>`;
   $('#qq-no').onclick=()=>s.className='sheet';
