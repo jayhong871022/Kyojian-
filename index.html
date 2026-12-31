@@ -725,7 +725,7 @@ body.inquiz nav.tabs{display:none}
 {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const APP_VER='2026-12-31.02';
+const APP_VER='2026-12-31.03';
 const dc=x=>x==null?x:JSON.parse(JSON.stringify(x));
 const SUBJ={E:'教育理念與實務',D:'青少年發展與輔導',C:'課程教學與評量',L:'國語文能力測驗',T:'進階挑戰・教甄題'};
 const SHORT={E:'教育理念',D:'青少年發展',C:'課程教學',L:'國語文',T:'教甄'};
@@ -1830,8 +1830,8 @@ function pcDrop(q){if(!pcOn())return null;const t=today(),doneN=climbN();
 const PC_BADGES=[['pcT','集郵達人','收集不同的明信片：3／5／8／10／13 張'],['pmT','郵戳收藏家','累積郵戳（含重複）：10／25／50／100／200 個'],['pc1','第一封信','收到第一張明信片'],['pcTop5','登頂來信','靠登頂保底收到明信片 5 次'],['pcYu','台灣屋脊','收到玉山主峰明信片'],['pc9','五嶽三尖一奇','集滿五嶽、三尖和奇萊北峰，共 9 張明信片'],['pcOld','老朋友','同一張明信片蓋滿 5 個郵戳']];
 const PC_SKINS=[['wuyue','五嶽之巔','集滿台灣五嶽 5 張明信片','站在玉山頂的石碑旁，遠方四座名峰排成一列，腳下是金色晨光裡的雲海。',()=>PC_SET.five[1].filter(id=>(pcD()[id]||[]).length).length,5],
  ['sanjian','三尖剪影','集滿台灣三尖 3 張明信片','黃昏的紫紅天空下，大霸、中央尖、達芬尖三座尖峰的剪影。',()=>PC_SET.three[1].filter(id=>(pcD()[id]||[]).length).length,3],
- ['angel','天使的眼淚','嘉明湖明信片蓋滿 8 個郵戳','星空下的嘉明湖，銀河倒映在湖面，水鹿在湖邊散步。',()=>(pcD().jiaming||[]).length,8],
- ['alitrain','阿里山小火車','阿里山明信片蓋滿 8 個郵戳','櫻花盛開的山路上，紅色小火車開過神木林。',()=>(pcD().alishan||[]).length,8],
+ ['angel','天使的眼淚','嘉明湖明信片蓋滿 5 個郵戳','星空下的嘉明湖，銀河倒映在湖面，水鹿在湖邊散步。',()=>(pcD().jiaming||[]).length,5],
+ ['alitrain','阿里山小火車','阿里山明信片蓋滿 5 個郵戳','櫻花盛開的山路上，紅色小火車開過神木林。',()=>(pcD().alishan||[]).length,5],
  ['mingyue','名岳全景','收集全部 13 張台灣名岳明信片','傳說級外觀：一整排台灣名岳在紫金色的天空下，山頂插著金色小旗。',()=>pcOwned().length,13]];
 let pcAdded=false;
 function pcGate(){if(pcAdded||!pcOn())return;pcAdded=true;BADGES.push(...PC_BADGES);
@@ -2007,6 +2007,8 @@ const NSK=['ridge','academy','jinbang','wuyue','sanjian','angel','alitrain','min
 
 /* 版本更新快報：CHANGELOG 新的放最前面；kind:'feat' 功能更新、'fix' 修正與調整 */
 const CHANGELOG=[
+ {v:'2026-12-31.03',d:'12/31',kind:'fix',t:'📮 郵戳數量調整',
+  items:['外觀「天使的眼淚」和「阿里山小火車」，改成蓋滿 5 個郵戳就能取得']},
  {v:'2026-12-31.02',d:'12/31',kind:'feat',t:'🏕️ 刷題馬拉松開跑！',
   items:['照年度刷：自己選年度，一題一題刷完整份考古題，下次會從停下的地方接著刷','全部年份隨機：歷屆教育專業科目混在一起出，每題出過一次才會重複','不限題數，隨時可以退出，答對的經驗值馬上入帳；每 10 題經過一個補給站，還有額外經驗值','新增馬拉松徽章、3 種動植物，還有山景外觀「百岳縱走」'],
   cta:'今天想走多遠就走多遠！到首頁選一個年度出發，看看誰會在路上陪你跑一段吧！',go:'home',at2:'#h-mr',goT:'去跑馬拉松'},
